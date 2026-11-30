@@ -1,0 +1,136 @@
+package handler
+
+import (
+	"errors"
+	"net/http"
+	"strconv"
+
+	"github.com/Theunknown43/FitZoneManager/internal/model"
+	"github.com/Theunknown43/FitZoneManager/internal/service"
+	"github.com/gin-gonic/gin"
+)
+
+type ClienteHandler struct {
+	service *service.ClienteService
+}
+
+func NewClienteService(s *service.ClienteService) *ClienteHandler {
+	return &ClienteHandler{
+		service: s,
+	}
+}
+
+func (h *ClienteHandler) GetAll(c *gin.Context) {
+	clienti, err := h.service.GetAll(c.Request.Context())
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Unable to retrieve clients",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, clienti)
+}
+
+func (h *ClienteHandler) GetByID(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid client ID",
+		})
+		return
+	}
+	cliente, err := h.service.GetByID(
+		c.Request.Context(),
+		id,
+	)
+
+	if errors.Is(err, service.ErrClienteNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "Client not found",
+		})
+		return
+	}
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Unable to retrieve client",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, cliente)
+}
+
+func (h *ClienteHandler) Create(c *gin.Context) {
+	var cliente model.Cliente
+
+	if err := c.ShouldBindBodyWithJSON(&cliente); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	if err := h.service.Create(c.Request.Context(), &cliente); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Unable to create client",
+		})
+		return
+	}
+	c.JSON(http.StatusCreated, cliente)
+}
+
+func (h *ClienteHandler) Update(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid client id",
+		})
+		return
+	}
+
+	var cliente model.Cliente
+	if err := c.ShouldBindBodyWithJSON(&cliente); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+	cliente.IDCliente = id
+	if err := h.service.Update(c.Request.Context(), &cliente); errors.Is(err, service.ErrClienteNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "Unable to update client",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, cliente)
+}
+
+func (h *ClienteHandler) Delete(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid client ID",
+		})
+		return
+	}
+
+	err = h.service.Delete(c.Request.Context(), id)
+
+	if errors.Is(err, service.ErrClienteNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "Client not found",
+		})
+		return
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Unable to delete client",
+		})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}

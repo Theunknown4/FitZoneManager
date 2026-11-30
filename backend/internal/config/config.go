@@ -7,7 +7,7 @@ import (
 )
 
 type Config struct {
-	// Server   ServerConfig   `json:"server"`
+	Server   ServerConfig   `json:"server"`
 	Database DatabaseConfig `json:"database"`
 }
 
@@ -17,9 +17,9 @@ type ServerConfig struct {
 }
 
 type DatabaseConfig struct {
-	Driver string `json:"driver"`
-	DSN    string `json:"dsn"`
-	// Database string `json:"database"`
+	Driver   string `json:"driver"`
+	DSN      string `json:"dsn"`
+	Database string `json:"database"`
 }
 
 func Save(cfg Config, fileName string) error {

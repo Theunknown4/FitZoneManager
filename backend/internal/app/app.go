@@ -5,9 +5,15 @@ import (
 	"database/sql"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/Theunknown43/FitZoneManager/internal/config"
 	"github.com/Theunknown43/FitZoneManager/internal/database"
+	"github.com/Theunknown43/FitZoneManager/internal/handler"
+	mysql "github.com/Theunknown43/FitZoneManager/internal/repository/MySQL"
+	"github.com/Theunknown43/FitZoneManager/internal/server"
+	"github.com/Theunknown43/FitZoneManager/internal/service"
+	"github.com/gin-gonic/gin"
 )
 
 type App struct {
@@ -17,7 +23,7 @@ type App struct {
 }
 
 func New(ctx context.Context, configPath string) (*App, error) {
-	// 1. Load configuration
+	// Load configuration
 	cfg, err := config.Load(configPath)
 	if err != nil {
 		return nil, fmt.Errorf("[ERROR] Loading configuration:\n\t %w\n", err)
@@ -25,26 +31,52 @@ func New(ctx context.Context, configPath string) (*App, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, fmt.Errorf("[ERROR] Invalid configuration:\n\t %w\n", err)
 	}
-	// 2. Open the selected database
+
+	// Open the selected database
 	db, err := database.Open(ctx, cfg.Database)
 	if err != nil {
 		return nil, fmt.Errorf("[ERROR] Initialising database:\n\t %w\n", err)
 	}
-	print(db.Exec("SELECT * FROM Clienti;"))
-	// 3. Initialise repositories
-	// 4. Initialise services
-	// 5. Initialise handlers
-	// 6. Initialise HTTP server
-	return &App{cfg: cfg}, nil
+
+	// Initialise repositories
+	clienteRepo := mysql.NewClienteRepository(db)
+
+	// Initialise services
+	clienteService := service.NewClienteService(clienteRepo)
+
+	// Initialise handlers
+	clienteHandler := handler.NewClienteService(clienteService)
+
+	// Initialise Gin
+	router := gin.Default()
+
+	// Register routes
+	server.RegisterRoutes(router, clienteHandler)
+
+	// Initialise HTTP server
+	httpServer := &http.Server{
+		Addr:    strings.Join([]string{cfg.Server.Host, "8080"}, ":"),
+		Handler: router,
+	}
+	println(httpServer.Addr)
+	return &App{
+		cfg:    cfg,
+		db:     db,
+		server: httpServer,
+	}, nil
 }
 
 func (a *App) Run() error {
-	return nil
+	return a.server.ListenAndServe()
 }
 
 func (a *App) Close() error {
+	if a.server != nil {
+		_ = a.server.Close()
+	}
 	if a.db != nil {
 		return a.db.Close()
 	}
+
 	return nil
 }

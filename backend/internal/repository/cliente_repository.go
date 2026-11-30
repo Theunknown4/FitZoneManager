@@ -1,0 +1,15 @@
+package repository
+
+import (
+	"context"
+
+	"github.com/Theunknown43/FitZoneManager/internal/model"
+)
+
+type ClienteRepository interface {
+	GetByID(ctx context.Context, id int) (*model.Cliente, error)
+	GetAll(ctx context.Context) ([]model.Cliente, error)
+	Create(ctx context.Context, cliente *model.Cliente) error
+	Update(ctx context.Context, cliente *model.Cliente) error
+	Delete(ctx context.Context, id int) error
+}
