@@ -45,13 +45,18 @@ func New(ctx context.Context, configPath string) (*App, error) {
 	clienteService := service.NewClienteService(clienteRepo)
 
 	// Initialise handlers
+	healthHandler := handler.NewHealthHandler(db)
 	clienteHandler := handler.NewClienteService(clienteService)
 
 	// Initialise Gin
 	router := gin.Default()
 
 	// Register routes
-	server.RegisterRoutes(router, clienteHandler)
+	server.RegisterRoutes(
+		router,
+		healthHandler,
+		clienteHandler,
+	)
 
 	// Initialise HTTP server
 	httpServer := &http.Server{

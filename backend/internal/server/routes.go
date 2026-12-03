@@ -7,22 +7,19 @@ import (
 
 func RegisterRoutes(
 	router *gin.Engine,
+	healthHandler *handler.HealthHandler,
 	clienteHandler *handler.ClienteHandler,
 ) {
 	api := router.Group("/api/v1")
 
-	clienti := api.Group("/clienti")
-	clienti.GET("", clienteHandler.GetAll)
-	clienti.GET("/:id", clienteHandler.GetByID)
-	clienti.POST("", clienteHandler.Create)
-	clienti.PUT("/:id", clienteHandler.Update)
-	clienti.DELETE("/:id", clienteHandler.Delete)
+	EP_clienti := api.Group("/clienti")
+	EP_clienti.GET("", clienteHandler.GetAll)
+	EP_clienti.GET("/:id", clienteHandler.GetByID)
+	EP_clienti.POST("", clienteHandler.Create)
+	EP_clienti.PUT("/:id", clienteHandler.Update)
+	EP_clienti.DELETE("/:id", clienteHandler.Delete)
 
-	// api.GET("/health", h.Health)
-
-	// api.GET("/users", h.GetUsers)
-	// api.GET("/users/:id", h.GetUser)
-	// api.POST("/users", h.CreateUser)
-	// api.PUT("/users/:id", h.UpdateUser)
-	// api.DELETE("/users/:id", h.DeleteUser)
+	EP_health := api.Group("/health")
+	EP_health.GET("", healthHandler.Live)
+	EP_health.GET("/ready", healthHandler.Ready)
 }
