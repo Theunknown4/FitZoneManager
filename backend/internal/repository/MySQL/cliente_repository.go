@@ -19,7 +19,17 @@ func NewClienteRepository(db *sql.DB) *ClienteRepository {
 }
 
 func (r *ClienteRepository) GetByID(ctx context.Context, id int) (*model.Cliente, error) {
-	query := `SELECT id_cliente, nome, cognome, email, data_nascita, data_iscrizione, numero_telefono FROM Clienti WHERE id_cliente = ?`
+	query := `
+		SELECT 
+			id_cliente,
+			nome,
+			cognome,
+			email,
+			data_nascita,
+			data_iscrizione,
+			numero_telefono 
+			FROM Clienti
+		WHERE id_cliente = ?`
 
 	var cliente model.Cliente
 
@@ -131,7 +141,17 @@ func (r *ClienteRepository) Create(ctx context.Context, cliente *model.Cliente) 
 }
 
 func (r *ClienteRepository) Update(ctx context.Context, cliente *model.Cliente) error {
-	query := `UPDATE Clienti SET nome = ?, cognome = ?, email = ?, data_nascita = ?, data_iscrizione = ?, numero_telefono = ? WHERE id_cliente = ?`
+	query := `
+		UPDATE Clienti
+			SET 
+				nome = ?,
+				cognome = ?,
+				email = ?,
+				data_nascita = ?,
+				data_iscrizione = ?,
+				numero_telefono = ?
+			WHERE id_cliente = ?
+		`
 
 	result, err := r.db.ExecContext(
 		ctx,
@@ -161,7 +181,7 @@ func (r *ClienteRepository) Update(ctx context.Context, cliente *model.Cliente) 
 }
 
 func (r *ClienteRepository) Delete(ctx context.Context, id int) error {
-	query := `DELETE FROM Clienti where id_cliente = ?`
+	query := `DELETE FROM Clienti WHERE id_cliente = ?`
 
 	result, err := r.db.ExecContext(ctx, query, id)
 	if err != nil {

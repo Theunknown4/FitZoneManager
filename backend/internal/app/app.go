@@ -60,8 +60,7 @@ func New(ctx context.Context, configPath string) (*App, error) {
 
 	// Initialise HTTP server
 	httpServer := &http.Server{
-		Addr: net.JoinHostPort(cfg.Server.GetServerHost(), cfg.Server.GetServerPortString()),
-		// Addr:    strings.Join([]string{cfg.Server.Host, "8080"}, ":"),
+		Addr:    net.JoinHostPort(cfg.Server.GetServerHost(), cfg.Server.GetServerPortString()),
 		Handler: router,
 	}
 	println(httpServer.Addr)
