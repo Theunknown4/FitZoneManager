@@ -1,0 +1,135 @@
+package handler
+
+import (
+	"errors"
+	"net/http"
+	"strconv"
+
+	"github.com/Theunknown43/FitZoneManager/internal/model"
+	"github.com/Theunknown43/FitZoneManager/internal/service"
+	"github.com/gin-gonic/gin"
+)
+
+type AbbonamentoHandler struct {
+	service *service.AbbonamentoService
+}
+
+func NewAbbonamentoService(s *service.AbbonamentoService) *AbbonamentoHandler {
+	return &AbbonamentoHandler{
+		service: s,
+	}
+}
+func (h *AbbonamentoHandler) GetAll(c *gin.Context) {
+	clienti, err := h.service.GetAll(c.Request.Context())
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Unable to retrieve abbonamento",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, clienti)
+}
+
+func (h *AbbonamentoHandler) GetByID(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid abbonamento ID",
+		})
+		return
+	}
+	abbonamento, err := h.service.GetByID(
+		c.Request.Context(),
+		id,
+	)
+
+	if errors.Is(err, service.ErrClienteNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "Abbonamento not found",
+		})
+		return
+	}
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Unable to retrieve abbonamento",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, abbonamento)
+}
+
+func (h *AbbonamentoHandler) Create(c *gin.Context) {
+	var abbonamento model.Abbonamento
+
+	if err := c.ShouldBindBodyWithJSON(&abbonamento); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	if err := h.service.Create(c.Request.Context(), &abbonamento); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Unable to create abbonamento",
+		})
+		return
+	}
+	c.JSON(http.StatusCreated, abbonamento)
+}
+
+func (h *AbbonamentoHandler) Update(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid abbonamento id",
+		})
+		return
+	}
+
+	var abbonamento model.Abbonamento
+	if err := c.ShouldBindBodyWithJSON(&abbonamento); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+	abbonamento.IDAbbonamento = id
+	if err := h.service.Update(c.Request.Context(), &abbonamento); errors.Is(err, service.ErrClienteNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "Unable to update abbonamento",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, abbonamento)
+}
+
+func (h *AbbonamentoHandler) Delete(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid abbonamento ID",
+		})
+		return
+	}
+
+	err = h.service.Delete(c.Request.Context(), id)
+
+	if errors.Is(err, service.ErrClienteNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "Abbonamento not found",
+		})
+		return
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Unable to delete abbonamento",
+		})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
