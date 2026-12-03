@@ -4,8 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"net"
 	"net/http"
-	"strings"
 
 	"github.com/Theunknown43/FitZoneManager/internal/config"
 	"github.com/Theunknown43/FitZoneManager/internal/database"
@@ -60,7 +60,8 @@ func New(ctx context.Context, configPath string) (*App, error) {
 
 	// Initialise HTTP server
 	httpServer := &http.Server{
-		Addr:    strings.Join([]string{cfg.Server.Host, "8080"}, ":"),
+		Addr: net.JoinHostPort(cfg.Server.GetServerHost(), cfg.Server.GetServerPortString()),
+		// Addr:    strings.Join([]string{cfg.Server.Host, "8080"}, ":"),
 		Handler: router,
 	}
 	println(httpServer.Addr)

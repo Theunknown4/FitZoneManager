@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 type Config struct {
@@ -17,9 +18,14 @@ type ServerConfig struct {
 }
 
 type DatabaseConfig struct {
-	Driver   string `json:"driver"`
-	DSN      string `json:"dsn"`
-	Database string `json:"database"`
+	Host      string `json:"host"`
+	Port      uint16 `json:"port"`
+	User      string `json:"user"`
+	Password  string `json:"password"`
+	Protocol  string `json:"protocol"`
+	Driver    string `json:"driver"`
+	ParseTime bool   `json:"parseTime"`
+	Database  string `json:"database"`
 }
 
 func Save(cfg Config, fileName string) error {
@@ -61,5 +67,25 @@ func Load(fileName string) (Config, error) {
 }
 
 func (c Config) Validate() error {
+
+	if c.Server.Host == "" {
+
+	}
 	return nil
 }
+
+// -------------- SERVER ------------
+func (c ServerConfig) GetServerHost() string       { return c.Host }
+func (c ServerConfig) GetServerPortString() string { return strconv.Itoa(int(c.Port)) }
+func (c ServerConfig) GetServerPortInt() uint16    { return c.Port }
+
+// -------------- DATABASE --------------
+func (c DatabaseConfig) GetDatabaseHost() string       { return c.Host }
+func (c DatabaseConfig) GetDatabasePortString() string { return strconv.Itoa(int(c.Port)) }
+func (c DatabaseConfig) GetDatabasePort() uint16       { return c.Port }
+func (c DatabaseConfig) GetDatabaseUser() string       { return c.User }
+func (c DatabaseConfig) GetDatabasePassword() string   { return c.Password }
+func (c DatabaseConfig) GetDatabaseProtocol() string   { return c.Protocol }
+func (c DatabaseConfig) GetDatabaseDriver() string     { return c.Driver }
+func (c DatabaseConfig) GetDatabaseParseTime() bool    { return c.ParseTime }
+func (c DatabaseConfig) GetDatabaseName() string       { return c.Database }

@@ -4,11 +4,13 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"net"
+	"strings"
 	"time"
 
 	"github.com/Theunknown43/FitZoneManager/internal/config"
 	mysqlDriver "github.com/Theunknown43/FitZoneManager/internal/database/mysql"
-	// "github.com/Theunknown43/FitZoneManager/internal/database/sqlite"
+	"github.com/go-sql-driver/mysql"
 )
 
 func Open(ctx context.Context, cfg config.DatabaseConfig) (*sql.DB, error) {
@@ -16,7 +18,12 @@ func Open(ctx context.Context, cfg config.DatabaseConfig) (*sql.DB, error) {
 		return nil, fmt.Errorf("[ERROR] Unsupported database driver: %s", cfg.Driver)
 	}
 
-	db, err := mysqlDriver.Open(cfg.DSN)
+	DSN := ""
+	if strings.ToLower(cfg.Driver) == "mysql" {
+		DSN = mysqlDSN(cfg)
+	}
+
+	db, err := mysqlDriver.Open(DSN)
 	if err != nil {
 		return nil, fmt.Errorf("[ERROR] Opening database: %w", err)
 	}
@@ -33,4 +40,16 @@ func Open(ctx context.Context, cfg config.DatabaseConfig) (*sql.DB, error) {
 		return nil, fmt.Errorf("[ERROR] Connecting to database: %w", err)
 	}
 	return db, nil
+}
+
+func mysqlDSN(cfg config.DatabaseConfig) string {
+	return (&mysql.Config{
+		User:                 cfg.User,
+		Passwd:               cfg.Password,
+		Net:                  cfg.Protocol,
+		Addr:                 net.JoinHostPort(cfg.Host, cfg.GetDatabasePortString()),
+		DBName:               cfg.Database,
+		ParseTime:            cfg.ParseTime,
+		AllowNativePasswords: true,
+	}).FormatDSN()
 }
