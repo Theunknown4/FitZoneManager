@@ -19,7 +19,7 @@ func NewClienteRepository(db *sql.DB) *ClienteRepository {
 }
 
 func (r *ClienteRepository) GetByID(ctx context.Context, id int) (*model.Cliente, error) {
-	query := `SELECT id_client, nome, cognome, email, data_nascita, data_iscrizione, numero_telefono FROM Clienti WHERE id_cliente = ?`
+	query := `SELECT id_cliente, nome, cognome, email, data_nascita, data_iscrizione, numero_telefono FROM Clienti WHERE id_cliente = ?`
 
 	var cliente model.Cliente
 
@@ -101,7 +101,7 @@ func (r *ClienteRepository) Create(ctx context.Context, cliente *model.Cliente) 
 			data_iscrizione,
 			numero_telefono
 		)
-		VALUES (?, ?, ?, ?, ?, ?, ?);
+		VALUES (?, ?, ?, ?, ?, ?);
 	`
 
 	result, err := r.db.ExecContext(
