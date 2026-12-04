@@ -34,13 +34,13 @@ func (r *ClienteRepository) GetByID(ctx context.Context, id int) (*model.Cliente
 	var cliente model.Cliente
 
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
-		cliente.IDCliente,
-		cliente.Nome,
-		cliente.Cognome,
-		cliente.Email,
-		cliente.DataNascita,
-		cliente.DataIscrizione,
-		cliente.NumeroTelefono,
+		&cliente.IDCliente,
+		&cliente.Nome,
+		&cliente.Cognome,
+		&cliente.Email,
+		&cliente.DataNascita,
+		&cliente.DataIscrizione,
+		&cliente.NumeroTelefono,
 	)
 
 	if err != nil {
