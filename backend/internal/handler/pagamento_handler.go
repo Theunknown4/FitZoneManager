@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/Theunknown43/FitZoneManager/internal/model"
+	dtos "github.com/Theunknown43/FitZoneManager/internal/handler/DTOs"
 	"github.com/Theunknown43/FitZoneManager/internal/service"
 	"github.com/gin-gonic/gin"
 )
@@ -57,9 +57,13 @@ func (h *PagamentoHandler) GetByID(c *gin.Context) {
 }
 
 func (h *PagamentoHandler) Create(c *gin.Context) {
-	var pagamento model.Pagamento
-
-	if err := c.ShouldBindBodyWithJSON(&pagamento); err != nil {
+	var request dtos.PagamentoRequest
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	pagamento, err := request.ToModel()
+	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -78,8 +82,13 @@ func (h *PagamentoHandler) Update(c *gin.Context) {
 		return
 	}
 
-	var pagamento model.Pagamento
-	if err := c.ShouldBindBodyWithJSON(&pagamento); err != nil {
+	var request dtos.PagamentoRequest
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	pagamento, err := request.ToModel()
+	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -90,7 +99,7 @@ func (h *PagamentoHandler) Update(c *gin.Context) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Pagamento not found"})
 
 		default:
-			c.JSON(http.StatusNotFound, gin.H{"error": "Unable to update payment"})
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to update payment"})
 		}
 		return
 	}
