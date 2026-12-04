@@ -39,7 +39,7 @@ func (a *AbbonamentoService) Create(ctx context.Context, abbonamento *model.Abbo
 }
 func (a *AbbonamentoService) Update(ctx context.Context, abbonamento *model.Abbonamento) error {
 	err := a.repo.Update(ctx, abbonamento)
-	if errors.Is(err, ErrAbbonamentoNotFound) {
+	if errors.Is(err, sql.ErrNoRows) {
 		return ErrAbbonamentoNotFound
 	}
 	return err

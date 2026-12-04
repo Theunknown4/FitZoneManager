@@ -43,7 +43,7 @@ func (s *PagamentoService) Create(ctx context.Context, pagamento *model.Pagament
 
 func (s *PagamentoService) Update(ctx context.Context, pagamento *model.Pagamento) error {
 	err := s.repo.Update(ctx, pagamento)
-	if errors.Is(err, ErrPagamentoNotFound) {
+	if errors.Is(err, sql.ErrNoRows) {
 		return ErrPagamentoNotFound
 	}
 	return err

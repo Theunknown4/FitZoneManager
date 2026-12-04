@@ -43,7 +43,7 @@ func (s *ClienteService) Create(ctx context.Context, cliente *model.Cliente) err
 
 func (s *ClienteService) Update(ctx context.Context, cliente *model.Cliente) error {
 	err := s.repo.Update(ctx, cliente)
-	if errors.Is(err, ErrClienteNotFound) {
+	if errors.Is(err, sql.ErrNoRows) {
 		return ErrClienteNotFound
 	}
 	return err
