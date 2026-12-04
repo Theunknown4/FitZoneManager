@@ -32,11 +32,11 @@ func (r *PagamentoRepository) GetByID(ctx context.Context, id int) (*model.Pagam
 	var pagamento model.Pagamento
 
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
-		&pagamento.IDPagamento,
-		&pagamento.IDAbbonamento,
-		&pagamento.MetodoPagamento,
-		&pagamento.Importo,
-		&pagamento.DataPagamento,
+		pagamento.IDPagamento,
+		pagamento.IDAbbonamento,
+		pagamento.MetodoPagamento,
+		pagamento.Importo,
+		pagamento.DataPagamento,
 	)
 
 	if err != nil {
@@ -72,11 +72,11 @@ func (r *PagamentoRepository) GetAll(ctx context.Context) ([]model.Pagamento, er
 		var pagamento model.Pagamento
 
 		err := rows.Scan(
-			&pagamento.IDPagamento,
-			&pagamento.IDAbbonamento,
-			&pagamento.MetodoPagamento,
-			&pagamento.Importo,
-			&pagamento.DataPagamento,
+			pagamento.IDPagamento,
+			pagamento.IDAbbonamento,
+			pagamento.MetodoPagamento,
+			pagamento.Importo,
+			pagamento.DataPagamento,
 		)
 
 		if err != nil {
@@ -107,10 +107,10 @@ func (r *PagamentoRepository) Create(ctx context.Context, pagamento *model.Pagam
 	result, err := r.db.ExecContext(
 		ctx,
 		query,
-		&pagamento.IDAbbonamento,
-		&pagamento.MetodoPagamento,
-		&pagamento.Importo,
-		&pagamento.DataPagamento,
+		pagamento.IDAbbonamento,
+		pagamento.MetodoPagamento,
+		pagamento.Importo,
+		pagamento.DataPagamento,
 	)
 
 	if err != nil {
@@ -143,11 +143,11 @@ func (r *PagamentoRepository) Update(ctx context.Context, pagamento *model.Pagam
 	result, err := r.db.ExecContext(
 		ctx,
 		query,
-		&pagamento.IDAbbonamento,
-		&pagamento.MetodoPagamento,
-		&pagamento.Importo,
-		&pagamento.DataPagamento,
-		&pagamento.IDPagamento,
+		pagamento.IDAbbonamento,
+		pagamento.MetodoPagamento,
+		pagamento.Importo,
+		pagamento.DataPagamento,
+		pagamento.IDPagamento,
 	)
 
 	if err != nil {

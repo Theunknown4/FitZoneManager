@@ -33,11 +33,11 @@ func (a *AbbonamentoRepository) GetByID(ctx context.Context, id int) (*model.Abb
 	var abbonamento model.Abbonamento
 
 	err := a.db.QueryRowContext(ctx, query, id).Scan(
-		&abbonamento.IDAbbonamento,
-		&abbonamento.IDCliente,
-		&abbonamento.DataScadenza,
-		&abbonamento.DataInizio,
-		&abbonamento.Tipo,
+		abbonamento.IDAbbonamento,
+		abbonamento.IDCliente,
+		abbonamento.DataScadenza,
+		abbonamento.DataInizio,
+		abbonamento.Tipo,
 	)
 
 	if err != nil {
@@ -72,11 +72,11 @@ func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]model.Abbonamento
 		var Abbonamento model.Abbonamento
 
 		err := rows.Scan(
-			&Abbonamento.IDAbbonamento,
-			&Abbonamento.IDCliente,
-			&Abbonamento.DataScadenza,
-			&Abbonamento.DataInizio,
-			&Abbonamento.Tipo,
+			Abbonamento.IDAbbonamento,
+			Abbonamento.IDCliente,
+			Abbonamento.DataScadenza,
+			Abbonamento.DataInizio,
+			Abbonamento.Tipo,
 		)
 
 		if err != nil {
