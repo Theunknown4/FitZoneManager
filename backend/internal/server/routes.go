@@ -10,6 +10,7 @@ func RegisterRoutes(
 	healthHandler *handler.HealthHandler,
 	clienteHandler *handler.ClienteHandler,
 	abbonamentoHandler *handler.AbbonamentoHandler,
+	pagamentoHandler *handler.PagamentoHandler,
 ) {
 	api := router.Group("/api/v1")
 
@@ -29,4 +30,16 @@ func RegisterRoutes(
 	// ----------- Abbonamenti ----------
 	EP_abbonamenti := api.Group("/abbonamenti")
 	EP_abbonamenti.GET("", abbonamentoHandler.GetAll)
+	EP_abbonamenti.GET("/:id", abbonamentoHandler.GetByID)
+	EP_abbonamenti.POST("", abbonamentoHandler.Create)
+	EP_abbonamenti.PUT("/:id", abbonamentoHandler.Update)
+	EP_abbonamenti.DELETE("/:id", abbonamentoHandler.Delete)
+
+	// ----------- Pagamenti ----------------
+	EP_pagamenti := api.Group("/pagamenti")
+	EP_pagamenti.GET("", pagamentoHandler.GetAll)
+	EP_pagamenti.GET("/:id", pagamentoHandler.GetByID)
+	EP_pagamenti.POST("", pagamentoHandler.Create)
+	EP_pagamenti.PUT("/:id", pagamentoHandler.Update)
+	EP_pagamenti.DELETE("/:id", pagamentoHandler.Delete)
 }

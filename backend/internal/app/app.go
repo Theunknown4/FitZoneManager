@@ -41,15 +41,18 @@ func New(ctx context.Context, configPath string) (*App, error) {
 	// Initialise repositories
 	abbonamentoRepo := mysql.NewAbbonamentoRepository(db)
 	clienteRepo := mysql.NewClienteRepository(db)
+	pagamentoRepo := mysql.NewPagamentoRepository(db)
 
 	// Initialise services
 	abbonamentoService := service.NewAbbonamentoService(abbonamentoRepo)
 	clienteService := service.NewClienteService(clienteRepo)
+	pagamentoService := service.NewPagamentoService(pagamentoRepo)
 
 	// Initialise handlers
 	healthHandler := handler.NewHealthHandler(db)
 	abbonamentoHandler := handler.NewAbbonamentoService(abbonamentoService)
 	clienteHandler := handler.NewClienteService(clienteService)
+	pagamentoHandler := handler.NewPagamentoService(pagamentoService)
 
 	// Initialise Gin
 	router := gin.Default()
@@ -60,6 +63,7 @@ func New(ctx context.Context, configPath string) (*App, error) {
 		healthHandler,
 		clienteHandler,
 		abbonamentoHandler,
+		pagamentoHandler,
 	)
 
 	// Initialise HTTP server

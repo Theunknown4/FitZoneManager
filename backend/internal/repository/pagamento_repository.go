@@ -1,0 +1,15 @@
+package repository
+
+import (
+	"context"
+
+	"github.com/Theunknown43/FitZoneManager/internal/model"
+)
+
+type PagamentoRepository interface {
+	GetByID(ctx context.Context, id int) (*model.Pagamento, error)
+	GetAll(ctx context.Context) ([]model.Pagamento, error)
+	Create(ctx context.Context, pagamento *model.Pagamento) error
+	Update(ctx context.Context, pagamento *model.Pagamento) error
+	Delete(ctx context.Context, id int) error
+}
