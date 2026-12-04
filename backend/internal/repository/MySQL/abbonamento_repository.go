@@ -19,7 +19,16 @@ func NewAbbonamentoRepository(db *sql.DB) *AbbonamentoRepository {
 }
 
 func (a *AbbonamentoRepository) GetByID(ctx context.Context, id int) (*model.Abbonamento, error) {
-	query := ``
+	query := `
+	SELECT
+		id_abbonamento,
+		id_cliente,
+		data_scadenza,
+		data_inizio,
+		tipo
+	FROM abbonamenti
+	WHERE id_abbonamento = ?
+	`
 
 	var abbonamento model.Abbonamento
 
@@ -40,7 +49,15 @@ func (a *AbbonamentoRepository) GetByID(ctx context.Context, id int) (*model.Abb
 	return &abbonamento, nil
 }
 func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]model.Abbonamento, error) {
-	query := `SELECT * FROM abbonamenti`
+	query := `
+		SELECT 
+			id_abbonamento,
+			id_cliente,
+			data_scadenza,
+			data_inizio,
+			tipo
+		FROM abbonamenti
+		`
 
 	rows, err := a.db.QueryContext(ctx, query)
 
@@ -74,12 +91,19 @@ func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]model.Abbonamento
 	return abbonamenti, nil
 }
 func (a *AbbonamentoRepository) Create(ctx context.Context, abbonamento *model.Abbonamento) error {
-	query := ``
+	query := `
+		INSERT INTO abbonamenti (
+			id_cliente,
+			data_scadenza,
+			data_inizio,
+			tipo
+		)
+		VALUES (?, ?, ?, ?)
+	`
 
 	result, err := a.db.ExecContext(
 		ctx,
 		query,
-		abbonamento.IDAbbonamento,
 		abbonamento.IDCliente,
 		abbonamento.DataScadenza,
 		abbonamento.DataInizio,
@@ -95,17 +119,24 @@ func (a *AbbonamentoRepository) Create(ctx context.Context, abbonamento *model.A
 		return fmt.Errorf("[ERROR] Getting inserted ID: %w", err)
 	}
 
-	abbonamento.IDCliente = int(id)
+	abbonamento.IDAbbonamento = int(id)
 
 	return nil
 }
 func (a *AbbonamentoRepository) Update(ctx context.Context, abbonamento *model.Abbonamento) error {
-	query := ``
+	query := `
+		UPDATE abbonamenti
+			SET 
+				id_cliente = ?,
+				data_scadenza = ?,
+				data_inizio = ?,
+				tipo = ?
+		WHERE id_abbonamento = ?
+		`
 
 	result, err := a.db.ExecContext(
 		ctx,
 		query,
-		abbonamento.IDAbbonamento,
 		abbonamento.IDCliente,
 		abbonamento.DataScadenza,
 		abbonamento.DataInizio,
@@ -127,7 +158,7 @@ func (a *AbbonamentoRepository) Update(ctx context.Context, abbonamento *model.A
 	return nil
 }
 func (a *AbbonamentoRepository) Delete(ctx context.Context, id int) error {
-	query := `DELETE FROM abbonamenti WHERE id_abbonamenti = ?`
+	query := `DELETE FROM abbonamenti WHERE id_abbonamento = ?`
 
 	result, err := a.db.ExecContext(ctx, query, id)
 	if err != nil {

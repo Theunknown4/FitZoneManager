@@ -45,7 +45,7 @@ func (h *AbbonamentoHandler) GetByID(c *gin.Context) {
 		id,
 	)
 
-	if errors.Is(err, service.ErrClienteNotFound) {
+	if errors.Is(err, service.ErrAbbonamentoNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{
 			"error": "Abbonamento not found",
 		})
@@ -83,7 +83,7 @@ func (h *AbbonamentoHandler) Create(c *gin.Context) {
 
 func (h *AbbonamentoHandler) Update(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil || id < 0 {
+	if err != nil || id <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid abbonamento id",
 		})
@@ -98,10 +98,14 @@ func (h *AbbonamentoHandler) Update(c *gin.Context) {
 		return
 	}
 	abbonamento.IDAbbonamento = id
-	if err := h.service.Update(c.Request.Context(), &abbonamento); errors.Is(err, service.ErrClienteNotFound) {
-		c.JSON(http.StatusNotFound, gin.H{
-			"error": "Unable to update abbonamento",
-		})
+	if err := h.service.Update(c.Request.Context(), &abbonamento); err != nil {
+		switch {
+		case errors.Is(err, service.ErrAbbonamentoNotFound):
+			c.JSON(http.StatusNotFound, gin.H{"error": "Abbonamento not found"})
+
+		default:
+			c.JSON(http.StatusNotFound, gin.H{"error": "Unable to update abbonamento"})
+		}
 		return
 	}
 	c.JSON(http.StatusOK, abbonamento)
@@ -109,7 +113,7 @@ func (h *AbbonamentoHandler) Update(c *gin.Context) {
 
 func (h *AbbonamentoHandler) Delete(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil || id < 0 {
+	if err != nil || id <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid abbonamento ID",
 		})
@@ -118,7 +122,7 @@ func (h *AbbonamentoHandler) Delete(c *gin.Context) {
 
 	err = h.service.Delete(c.Request.Context(), id)
 
-	if errors.Is(err, service.ErrClienteNotFound) {
+	if errors.Is(err, service.ErrAbbonamentoNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{
 			"error": "Abbonamento not found",
 		})

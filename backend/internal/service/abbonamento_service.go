@@ -26,7 +26,7 @@ func (a *AbbonamentoService) GetByID(ctx context.Context, id int) (*model.Abbona
 	if err != nil {
 		return nil, err
 	}
-	if abbonamento != nil {
+	if abbonamento == nil {
 		return nil, ErrAbbonamentoNotFound
 	}
 	return abbonamento, nil
@@ -38,7 +38,11 @@ func (a *AbbonamentoService) Create(ctx context.Context, abbonamento *model.Abbo
 	return a.repo.Create(ctx, abbonamento)
 }
 func (a *AbbonamentoService) Update(ctx context.Context, abbonamento *model.Abbonamento) error {
-	return a.repo.Update(ctx, abbonamento)
+	err := a.repo.Update(ctx, abbonamento)
+	if errors.Is(err, ErrAbbonamentoNotFound) {
+		return ErrAbbonamentoNotFound
+	}
+	return err
 }
 func (a *AbbonamentoService) Delete(ctx context.Context, id int) error {
 	err := a.repo.Delete(ctx, id)

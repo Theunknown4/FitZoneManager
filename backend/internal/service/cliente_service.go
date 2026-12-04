@@ -42,7 +42,11 @@ func (s *ClienteService) Create(ctx context.Context, cliente *model.Cliente) err
 }
 
 func (s *ClienteService) Update(ctx context.Context, cliente *model.Cliente) error {
-	return s.repo.Update(ctx, cliente)
+	err := s.repo.Update(ctx, cliente)
+	if errors.Is(err, ErrClienteNotFound) {
+		return ErrClienteNotFound
+	}
+	return err
 }
 
 func (s *ClienteService) Delete(ctx context.Context, id int) error {

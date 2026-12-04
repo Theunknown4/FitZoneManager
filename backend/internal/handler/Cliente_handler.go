@@ -84,7 +84,7 @@ func (h *ClienteHandler) Create(c *gin.Context) {
 
 func (h *ClienteHandler) Update(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil || id < 0 {
+	if err != nil || id <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid client id",
 		})
@@ -99,10 +99,14 @@ func (h *ClienteHandler) Update(c *gin.Context) {
 		return
 	}
 	cliente.IDCliente = id
-	if err := h.service.Update(c.Request.Context(), &cliente); errors.Is(err, service.ErrClienteNotFound) {
-		c.JSON(http.StatusNotFound, gin.H{
-			"error": "Unable to update client",
-		})
+	if err := h.service.Update(c.Request.Context(), &cliente); err != nil {
+		switch {
+		case errors.Is(err, service.ErrClienteNotFound):
+			c.JSON(http.StatusNotFound, gin.H{"error": "Cliente not found"})
+
+		default:
+			c.JSON(http.StatusNotFound, gin.H{"error": "Unable to update client"})
+		}
 		return
 	}
 	c.JSON(http.StatusOK, cliente)
@@ -110,7 +114,7 @@ func (h *ClienteHandler) Update(c *gin.Context) {
 
 func (h *ClienteHandler) Delete(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil || id < 0 {
+	if err != nil || id <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid client ID",
 		})
