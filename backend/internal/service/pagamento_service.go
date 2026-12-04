@@ -6,7 +6,7 @@ import (
 	"errors"
 
 	"github.com/Theunknown43/FitZoneManager/internal/model"
-	"github.com/Theunknown43/FitZoneManager/internal/repository"
+	repository "github.com/Theunknown43/FitZoneManager/internal/repository/interfaces"
 )
 
 var ErrPagamentoNotFound = errors.New("Pagamento not found")
