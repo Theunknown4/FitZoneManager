@@ -50,6 +50,49 @@ func (r *PagamentoRepository) GetByID(ctx context.Context, id int) (*model.Pagam
 	return &pagamento, nil
 }
 
+func (r *PagamentoRepository) GetAllByClienteID(ctx context.Context, id int) ([]model.Pagamento, error) {
+	query := `
+		SELECT 
+			pagamenti.id_pagamento,
+			pagamenti.id_abbonamento,
+			pagamenti.metodo_pagamento,
+			pagamenti.importo,
+			pagamenti.data_pagamento
+		FROM pagamenti
+		JOIN abbonamenti ON abbonamenti.id_abbonamento = pagamenti.id_abbonamento
+		WHERE abbonamenti.id_cliente = ?;
+	`
+	rows, err := r.db.QueryContext(ctx, query, id)
+	if err != nil {
+		return nil, fmt.Errorf("[ERROR] Querying pagamento by id_cliente: %w", err)
+	}
+	defer rows.Close()
+
+	pagamenti := make([]model.Pagamento, 0)
+
+	for rows.Next() {
+		var pagamento model.Pagamento
+
+		err := rows.Scan(
+			&pagamento.IDPagamento,
+			&pagamento.IDAbbonamento,
+			&pagamento.MetodoPagamento,
+			&pagamento.Importo,
+			&pagamento.DataPagamento,
+		)
+
+		if err != nil {
+			return nil, fmt.Errorf("[ERROR] Scanning pagamento: %w", err)
+		}
+		pagamenti = append(pagamenti, pagamento)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("[ERROR] Iterating pagamenti: %w", err)
+	}
+
+	return pagamenti, nil
+}
+
 func (r *PagamentoRepository) GetAll(ctx context.Context) ([]model.Pagamento, error) {
 	query := `
 		SELECT

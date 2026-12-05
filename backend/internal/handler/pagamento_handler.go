@@ -126,3 +126,26 @@ func (h *PagamentoHandler) Delete(c *gin.Context) {
 
 	c.Status(http.StatusNoContent)
 }
+
+func (h *PagamentoHandler) GetByClienteID(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid cliente ID"})
+		return
+	}
+
+	pagamento, err := h.service.GetAllByClienteID(c.Request.Context(), id)
+	if errors.Is(err, service.ErrPagamentoNotFound) {
+		fmt.Printf("[ERROR] (pagamento_handler.GetByClienteID) %v\n", err)
+		c.JSON(http.StatusNotFound, gin.H{"error": "Payment not found"})
+		return
+	}
+	if err != nil {
+		fmt.Printf("[ERROR] (pagamento_handler.GetByClienteID) %v\n", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to retrieve payment"})
+		return
+	}
+
+	c.JSON(http.StatusOK, pagamento)
+}

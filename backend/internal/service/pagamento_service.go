@@ -33,6 +33,18 @@ func (s *PagamentoService) GetByID(ctx context.Context, id int) (*model.Pagament
 	return pagamento, nil
 }
 
+func (s *PagamentoService) GetAllByClienteID(ctx context.Context, id int) ([]model.Pagamento, error) {
+	pagamento, err := s.repo.GetAllByClienteID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if pagamento == nil {
+		return nil, ErrPagamentoNotFound
+	}
+
+	return pagamento, nil
+}
+
 func (s *PagamentoService) GetAll(ctx context.Context) ([]model.Pagamento, error) {
 	return s.repo.GetAll(ctx)
 }

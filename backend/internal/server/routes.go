@@ -23,6 +23,7 @@ func RegisterRoutes(
 	EP_clienti := api.Group("/clienti")
 	EP_clienti.GET("", clienteHandler.GetAll)
 	EP_clienti.GET("/:id", clienteHandler.GetByID)
+	EP_clienti.GET("/:id/pagamenti", pagamentoHandler.GetByClienteID)
 	EP_clienti.POST("", clienteHandler.Create)
 	EP_clienti.PUT("/:id", clienteHandler.Update)
 	EP_clienti.DELETE("/:id", clienteHandler.Delete)
