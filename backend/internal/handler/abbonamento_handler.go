@@ -78,6 +78,10 @@ func (h *AbbonamentoHandler) Create(c *gin.Context) {
 	}
 
 	if err := h.service.Create(c.Request.Context(), &abbonamento); err != nil {
+		if errors.Is(err, service.ErrInvalidReference) {
+			c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "Client does not exist"})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Unable to create abbonamento",
 		})
@@ -107,6 +111,8 @@ func (h *AbbonamentoHandler) Update(c *gin.Context) {
 		switch {
 		case errors.Is(err, service.ErrAbbonamentoNotFound):
 			c.JSON(http.StatusNotFound, gin.H{"error": "Abbonamento not found"})
+		case errors.Is(err, service.ErrInvalidReference):
+			c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "Client does not ecist"})
 
 		default:
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to update abbonamento"})
@@ -128,6 +134,9 @@ func (h *AbbonamentoHandler) Delete(c *gin.Context) {
 	if errors.Is(err, service.ErrAbbonamentoNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Abbonamento not found"})
 		return
+	}
+	if errors.Is(err, service.ErrResourceInUse) {
+		c.JSON(http.StatusConflict, gin.H{"error": "Subscription cannot be deleted while payments exist"})
 	}
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to delete abbonamento"})

@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"fmt"
 	"net"
-	"strings"
 	"time"
 
 	"github.com/Theunknown43/FitZoneManager/internal/config"
@@ -18,10 +17,7 @@ func Open(ctx context.Context, cfg config.DatabaseConfig) (*sql.DB, error) {
 		return nil, fmt.Errorf("[ERROR] Unsupported database driver: %s", cfg.Driver)
 	}
 
-	DSN := ""
-	if strings.ToLower(cfg.Driver) == "mysql" {
-		DSN = mysqlDSN(cfg)
-	}
+	DSN := mysqlDSN(cfg)
 
 	db, err := mysqlDriver.Open(DSN)
 	if err != nil {

@@ -29,7 +29,6 @@ func (r ClienteRequest) ToModel() (model.Cliente, error) {
 	if err != nil {
 		return model.Cliente{}, fmt.Errorf("data_nascita must use YYYY-MM-DD")
 	}
-	println(r.DataIscrizione)
 	iscrizione, err := time.Parse(time.DateOnly, r.DataIscrizione)
 	if err != nil {
 		return model.Cliente{}, fmt.Errorf("data_iscrizione must use YYYY-MM-DD")

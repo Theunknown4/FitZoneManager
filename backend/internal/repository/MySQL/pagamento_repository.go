@@ -146,7 +146,6 @@ func (r *PagamentoRepository) Create(ctx context.Context, pagamento *model.Pagam
 		VALUES (?, ?, ?, ?);
 	`
 
-	// TODO: Fix the query
 	result, err := r.db.ExecContext(
 		ctx,
 		query,
@@ -182,7 +181,6 @@ func (r *PagamentoRepository) Update(ctx context.Context, pagamento *model.Pagam
 			WHERE id_pagamento = ?
 		`
 
-	//TODO: Fix the query
 	result, err := r.db.ExecContext(
 		ctx,
 		query,
@@ -211,7 +209,6 @@ func (r *PagamentoRepository) Update(ctx context.Context, pagamento *model.Pagam
 func (r *PagamentoRepository) Delete(ctx context.Context, id int) error {
 	query := `DELETE FROM pagamenti WHERE id_pagamento = ?`
 
-	// TODO: Fix query
 	result, err := r.db.ExecContext(ctx, query, id)
 	if err != nil {
 		return fmt.Errorf("[ERROR] Deleting pagamento: %w", err)

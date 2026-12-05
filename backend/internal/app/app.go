@@ -71,7 +71,6 @@ func New(ctx context.Context, configPath string) (*App, error) {
 		Addr:    net.JoinHostPort(cfg.Server.GetServerHost(), cfg.Server.GetServerPortString()),
 		Handler: router,
 	}
-	println(httpServer.Addr)
 	return &App{
 		cfg:    cfg,
 		db:     db,

@@ -50,13 +50,20 @@ func (s *PagamentoService) GetAll(ctx context.Context) ([]model.Pagamento, error
 }
 
 func (s *PagamentoService) Create(ctx context.Context, pagamento *model.Pagamento) error {
-	return s.repo.Create(ctx, pagamento)
+	err := s.repo.Create(ctx, pagamento)
+	if isInvalidReferenceError(err) {
+		return ErrInvalidReference
+	}
+	return err
 }
 
 func (s *PagamentoService) Update(ctx context.Context, pagamento *model.Pagamento) error {
 	err := s.repo.Update(ctx, pagamento)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrPagamentoNotFound
+	}
+	if isInvalidReferenceError(err) {
+		return ErrInvalidReference
 	}
 	return err
 }

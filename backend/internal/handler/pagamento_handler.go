@@ -25,7 +25,6 @@ func (h *PagamentoHandler) GetAll(c *gin.Context) {
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to retrieve payments"})
-		fmt.Println(err)
 		return
 	}
 	c.JSON(http.StatusOK, pagamenti)

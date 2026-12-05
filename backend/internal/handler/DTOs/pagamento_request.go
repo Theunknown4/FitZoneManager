@@ -41,7 +41,7 @@ func (r PagamentoRequest) ToModel() (model.Pagamento, error) {
 		return model.Pagamento{}, fmt.Errorf("data_pagamento must use YYYY-MM-DD")
 	}
 	return model.Pagamento{
-		IDPagamento:     r.IDAbbonamento,
+		IDAbbonamento:   r.IDAbbonamento,
 		MetodoPagamento: metodo,
 		Importo:         importo,
 		DataPagamento:   dataPagamento,

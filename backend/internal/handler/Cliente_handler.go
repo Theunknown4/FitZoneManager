@@ -68,6 +68,10 @@ func (h *ClienteHandler) Create(c *gin.Context) {
 	}
 
 	if err := h.service.Create(c.Request.Context(), &cliente); err != nil {
+		if errors.Is(err, service.ErrClienteAlreadyExists) {
+			c.JSON(http.StatusConflict, gin.H{"error": "a client with this email already exists"})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to create client"})
 		return
 	}
@@ -95,6 +99,8 @@ func (h *ClienteHandler) Update(c *gin.Context) {
 		switch {
 		case errors.Is(err, service.ErrClienteNotFound):
 			c.JSON(http.StatusNotFound, gin.H{"error": "Cliente not found"})
+		case errors.Is(err, service.ErrClienteAlreadyExists):
+			c.JSON(http.StatusConflict, gin.H{"error": "a client with this email already exists"})
 
 		default:
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to update client"})
@@ -116,6 +122,9 @@ func (h *ClienteHandler) Delete(c *gin.Context) {
 	if errors.Is(err, service.ErrClienteNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Client not found"})
 		return
+	}
+	if errors.Is(err, service.ErrResourceInUse) {
+		c.JSON(http.StatusConflict, gin.H{"error": "Client cannot be deleted while related records exist"})
 	}
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to delete client"})

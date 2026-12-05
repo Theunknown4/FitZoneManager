@@ -35,12 +35,20 @@ func (a *AbbonamentoService) GetAll(ctx context.Context) ([]model.Abbonamento, e
 	return a.repo.GetAll(ctx)
 }
 func (a *AbbonamentoService) Create(ctx context.Context, abbonamento *model.Abbonamento) error {
-	return a.repo.Create(ctx, abbonamento)
+	err := a.repo.Create(ctx, abbonamento)
+
+	if isInvalidReferenceError(err) {
+		return ErrInvalidReference
+	}
+	return err
 }
 func (a *AbbonamentoService) Update(ctx context.Context, abbonamento *model.Abbonamento) error {
 	err := a.repo.Update(ctx, abbonamento)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrAbbonamentoNotFound
+	}
+	if isInvalidReferenceError(err) {
+		return ErrInvalidReference
 	}
 	return err
 }
@@ -48,6 +56,9 @@ func (a *AbbonamentoService) Delete(ctx context.Context, id int) error {
 	err := a.repo.Delete(ctx, id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrAbbonamentoNotFound
+	}
+	if isInvalidReferenceError(err) {
+		return ErrResourceInUse
 	}
 	return err
 }

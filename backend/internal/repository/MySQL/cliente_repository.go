@@ -54,6 +54,38 @@ func (r *ClienteRepository) GetByID(ctx context.Context, id int) (*model.Cliente
 	return &cliente, nil
 }
 
+func (r *ClienteRepository) GetByEmail(ctx context.Context, email string) (*model.Cliente, error) {
+	query := `
+		SELECT
+			id_cliente,
+			nome,
+			cognome,
+			email,
+			data_nascita,
+			data_iscrizione,
+			numero_telefono
+		FROM Clienti
+		WHERE email = ?`
+
+	var cliente model.Cliente
+	err := r.db.QueryRowContext(ctx, query, email).Scan(
+		&cliente.IDCliente,
+		&cliente.Nome,
+		&cliente.Cognome,
+		&cliente.Email,
+		&cliente.DataNascita,
+		&cliente.DataIscrizione,
+		&cliente.NumeroTelefono,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("getting cliente by email: %w", err)
+	}
+	return &cliente, nil
+}
+
 func (r *ClienteRepository) GetAll(ctx context.Context) ([]model.Cliente, error) {
 	query := `
 	SELECT 

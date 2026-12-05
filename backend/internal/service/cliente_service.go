@@ -38,13 +38,28 @@ func (s *ClienteService) GetAll(ctx context.Context) ([]model.Cliente, error) {
 }
 
 func (s *ClienteService) Create(ctx context.Context, cliente *model.Cliente) error {
-	return s.repo.Create(ctx, cliente)
+	existing, err := s.repo.GetByEmail(ctx, cliente.Email)
+
+	if err != nil {
+		return err
+	}
+	if existing != nil {
+		return ErrClienteAlreadyExists
+	}
+	if err := s.repo.Create(ctx, cliente); isDuplicateError(err) {
+		return ErrClienteAlreadyExists
+	} else {
+		return err
+	}
 }
 
 func (s *ClienteService) Update(ctx context.Context, cliente *model.Cliente) error {
 	err := s.repo.Update(ctx, cliente)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrClienteNotFound
+	}
+	if isDuplicateError(err) {
+		return ErrClienteAlreadyExists
 	}
 	return err
 }
@@ -53,6 +68,9 @@ func (s *ClienteService) Delete(ctx context.Context, id int) error {
 	err := s.repo.Delete(ctx, id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrClienteNotFound
+	}
+	if isReferencedError(err) {
+		return ErrResourceInUse
 	}
 	return err
 }

@@ -3,8 +3,10 @@ package config
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
+	"strings"
 )
 
 type Config struct {
@@ -56,20 +58,44 @@ func Load(fileName string) (Config, error) {
 		return cfg, fmt.Errorf("Decoding config file: %w", err)
 	}
 
-	// if err := decoder.Decode(&struct{}{}); err != io.EOF {
-	// 	if err == nil {
-	// 		return Cfg, fmt.Errorf("Config file contains multiple JSON documents")
-	// 	}
-	// 	return Cfg, fmt.Errorf("Reading trailing config data: %w", err)
-	// }
+	if err := decoder.Decode(&struct{}{}); err != io.EOF {
+		if err == nil {
+			return cfg, fmt.Errorf("config file contains multiple JSON documents")
+		}
+		return cfg, fmt.Errorf("reading trailing config data: %w", err)
+	}
 
 	return cfg, nil
 }
 
 func (c Config) Validate() error {
 
-	if c.Server.Host == "" {
-
+	if strings.TrimSpace(c.Server.Host) == "" {
+		return fmt.Errorf("server host is required")
+	}
+	if c.Server.Port == 0 {
+		return fmt.Errorf("server port must be greater than zero")
+	}
+	if strings.TrimSpace(c.Database.Driver) == "" {
+		return fmt.Errorf("database driver is required")
+	}
+	if driver := strings.ToLower(strings.TrimSpace(c.Database.Driver)); driver != "mysql" && driver != "mariadb" {
+		return fmt.Errorf("unsupported database driver: %s", c.Database.Driver)
+	}
+	if strings.TrimSpace(c.Database.Host) == "" {
+		return fmt.Errorf("database host is required")
+	}
+	if c.Database.Port == 0 {
+		return fmt.Errorf("database port must be greater than zero")
+	}
+	if strings.TrimSpace(c.Database.User) == "" {
+		return fmt.Errorf("database user is required")
+	}
+	if strings.TrimSpace(c.Database.Database) == "" {
+		return fmt.Errorf("database name is required")
+	}
+	if protocol := strings.ToLower(strings.TrimSpace(c.Database.Protocol)); protocol != "tcp" {
+		return fmt.Errorf("unsupported database protocol: %s", c.Database.Protocol)
 	}
 	return nil
 }
