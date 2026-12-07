@@ -1,4 +1,4 @@
-package com.example.mobile
+package com.kumar.fitzone
 
 import io.flutter.embedding.android.FlutterActivity
 
