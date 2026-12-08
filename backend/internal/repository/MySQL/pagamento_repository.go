@@ -19,15 +19,7 @@ func NewPagamentoRepository(db *sql.DB) *PagamentoRepository {
 }
 
 func (r *PagamentoRepository) GetByID(ctx context.Context, id int) (*model.Pagamento, error) {
-	query := `
-		SELECT 
-			id_pagamento,
-			id_abbonamento,
-			metodo_pagamento,
-			importo,
-			data_pagamento 
-		FROM pagamenti
-		WHERE id_pagamento = ?`
+	query := `SELECT id_pagamento, id_abbonamento, metodo_pagamento, importo, data_pagamento FROM pagamenti WHERE id_pagamento = ?`
 
 	var pagamento model.Pagamento
 
@@ -51,17 +43,7 @@ func (r *PagamentoRepository) GetByID(ctx context.Context, id int) (*model.Pagam
 }
 
 func (r *PagamentoRepository) GetAllByClienteID(ctx context.Context, id int) ([]model.Pagamento, error) {
-	query := `
-		SELECT 
-			pagamenti.id_pagamento,
-			pagamenti.id_abbonamento,
-			pagamenti.metodo_pagamento,
-			pagamenti.importo,
-			pagamenti.data_pagamento
-		FROM pagamenti
-		JOIN abbonamenti ON abbonamenti.id_abbonamento = pagamenti.id_abbonamento
-		WHERE abbonamenti.id_cliente = ?;
-	`
+	query := `SELECT pagamenti.id_pagamento, pagamenti.id_abbonamento, pagamenti.metodo_pagamento, pagamenti.importo, pagamenti.data_pagamento FROM pagamenti JOIN abbonamenti ON abbonamenti.id_abbonamento = pagamenti.id_abbonamento WHERE abbonamenti.id_cliente = ?;`
 	rows, err := r.db.QueryContext(ctx, query, id)
 	if err != nil {
 		return nil, fmt.Errorf("[ERROR] Querying pagamento by id_cliente: %w", err)
@@ -94,14 +76,7 @@ func (r *PagamentoRepository) GetAllByClienteID(ctx context.Context, id int) ([]
 }
 
 func (r *PagamentoRepository) GetAll(ctx context.Context) ([]model.Pagamento, error) {
-	query := `
-		SELECT
-			id_pagamento,
-			id_abbonamento,
-			metodo_pagamento,
-			importo,
-			data_pagamento
-		FROM pagamenti`
+	query := `SELECT id_pagamento, id_abbonamento, metodo_pagamento, importo, data_pagamento FROM pagamenti`
 
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
@@ -136,15 +111,7 @@ func (r *PagamentoRepository) GetAll(ctx context.Context) ([]model.Pagamento, er
 }
 
 func (r *PagamentoRepository) Create(ctx context.Context, pagamento *model.Pagamento) error {
-	query := `
-		INSERT INTO pagamenti (
-			id_abbonamento,
-			metodo_pagamento,
-			importo,
-			data_pagamento
-		)
-		VALUES (?, ?, ?, ?);
-	`
+	query := `INSERT INTO pagamenti (id_abbonamento, metodo_pagamento, importo, data_pagamento) VALUES (?, ?, ?, ?);`
 
 	result, err := r.db.ExecContext(
 		ctx,
@@ -171,15 +138,7 @@ func (r *PagamentoRepository) Create(ctx context.Context, pagamento *model.Pagam
 }
 
 func (r *PagamentoRepository) Update(ctx context.Context, pagamento *model.Pagamento) error {
-	query := `
-		UPDATE pagamenti
-			SET 
-				id_abbonamento = ?,
-				metodo_pagamento = ?,
-				importo = ?,
-				data_pagamento = ?
-			WHERE id_pagamento = ?
-		`
+	query := `UPDATE pagamenti SET id_abbonamento = ?, metodo_pagamento = ?, importo = ?, data_pagamento = ? WHERE id_pagamento = ?;`
 
 	result, err := r.db.ExecContext(
 		ctx,
@@ -207,7 +166,7 @@ func (r *PagamentoRepository) Update(ctx context.Context, pagamento *model.Pagam
 }
 
 func (r *PagamentoRepository) Delete(ctx context.Context, id int) error {
-	query := `DELETE FROM pagamenti WHERE id_pagamento = ?`
+	query := `DELETE FROM pagamenti WHERE id_pagamento = ?;`
 
 	result, err := r.db.ExecContext(ctx, query, id)
 	if err != nil {

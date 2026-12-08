@@ -19,16 +19,7 @@ func NewAbbonamentoRepository(db *sql.DB) *AbbonamentoRepository {
 }
 
 func (a *AbbonamentoRepository) GetByID(ctx context.Context, id int) (*model.Abbonamento, error) {
-	query := `
-	SELECT
-		id_abbonamento,
-		id_cliente,
-		data_scadenza,
-		data_inizio,
-		tipo
-	FROM abbonamenti
-	WHERE id_abbonamento = ?
-	`
+	query := `SELECT id_abbonamento, id_cliente, data_scadenza, data_inizio, tipo FROM abbonamenti WHERE id_abbonamento = ?`
 
 	var abbonamento model.Abbonamento
 
@@ -49,15 +40,7 @@ func (a *AbbonamentoRepository) GetByID(ctx context.Context, id int) (*model.Abb
 	return &abbonamento, nil
 }
 func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]model.Abbonamento, error) {
-	query := `
-		SELECT 
-			id_abbonamento,
-			id_cliente,
-			data_scadenza,
-			data_inizio,
-			tipo
-		FROM abbonamenti
-		`
+	query := `SELECT id_abbonamento, id_cliente, data_scadenza, data_inizio, tipo FROM abbonamenti`
 
 	rows, err := a.db.QueryContext(ctx, query)
 
@@ -91,15 +74,7 @@ func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]model.Abbonamento
 	return abbonamenti, nil
 }
 func (a *AbbonamentoRepository) Create(ctx context.Context, abbonamento *model.Abbonamento) error {
-	query := `
-		INSERT INTO abbonamenti (
-			id_cliente,
-			data_scadenza,
-			data_inizio,
-			tipo
-		)
-		VALUES (?, ?, ?, ?)
-	`
+	query := `INSERT INTO abbonamenti (id_cliente, data_scadenza, data_inizio, tipo) VALUES (?, ?, ?, ?)`
 
 	result, err := a.db.ExecContext(
 		ctx,
@@ -124,15 +99,7 @@ func (a *AbbonamentoRepository) Create(ctx context.Context, abbonamento *model.A
 	return nil
 }
 func (a *AbbonamentoRepository) Update(ctx context.Context, abbonamento *model.Abbonamento) error {
-	query := `
-		UPDATE abbonamenti
-			SET 
-				id_cliente = ?,
-				data_scadenza = ?,
-				data_inizio = ?,
-				tipo = ?
-		WHERE id_abbonamento = ?
-		`
+	query := `UPDATE abbonamenti SET id_cliente = ?, data_scadenza = ?, data_inizio = ?, tipo = ? WHERE id_abbonamento = ?`
 
 	result, err := a.db.ExecContext(
 		ctx,
@@ -141,6 +108,7 @@ func (a *AbbonamentoRepository) Update(ctx context.Context, abbonamento *model.A
 		abbonamento.DataScadenza,
 		abbonamento.DataInizio,
 		abbonamento.Tipo,
+		abbonamento.IDAbbonamento,
 	)
 
 	if err != nil {

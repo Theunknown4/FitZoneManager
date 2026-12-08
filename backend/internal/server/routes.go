@@ -2,6 +2,7 @@ package server
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/theunknown43/fitzonemanager/internal/handler"
 )
 
 func RegisterRoutes(

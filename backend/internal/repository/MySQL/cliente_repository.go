@@ -87,7 +87,7 @@ func (r *ClienteRepository) GetByEmail(ctx context.Context, email string) (*mode
 }
 
 func (r *ClienteRepository) GetAll(ctx context.Context, filter *model.ClienteFilter) ([]model.Cliente, error) {
-	query := `SELECT id_cliente, nome, cognome, email, data_nascita, data_iscrizione, numero_telefono FROM Clienti`
+	query := `SELECT id_cliente, nome, cognome, email, data_nascita, data_iscrizione, numero_telefono FROM Clienti;`
 	filtering := false
 
 	if filter.Nome != "" {
@@ -137,17 +137,7 @@ func (r *ClienteRepository) GetAll(ctx context.Context, filter *model.ClienteFil
 }
 
 func (r *ClienteRepository) Create(ctx context.Context, cliente *model.Cliente) error {
-	query := `
-		INSERT INTO Clienti (
-			nome,
-			cognome,
-			email,
-			data_nascita,
-			data_iscrizione,
-			numero_telefono
-		)
-		VALUES (?, ?, ?, ?, ?, ?);
-	`
+	query := `INSERT INTO Clienti (nome, cognome, email, data_nascita, data_iscrizione, numero_telefono) VALUES (?, ?, ?, ?, ?, ?);`
 
 	result, err := r.db.ExecContext(
 		ctx,
@@ -176,17 +166,7 @@ func (r *ClienteRepository) Create(ctx context.Context, cliente *model.Cliente) 
 }
 
 func (r *ClienteRepository) Update(ctx context.Context, cliente *model.Cliente) error {
-	query := `
-		UPDATE Clienti
-			SET 
-				nome = ?,
-				cognome = ?,
-				email = ?,
-				data_nascita = ?,
-				data_iscrizione = ?,
-				numero_telefono = ?
-			WHERE id_cliente = ?
-		`
+	query := `UPDATE Clienti SET nome = ?, cognome = ?, email = ?, data_nascita = ?, data_iscrizione = ?, numero_telefono = ? WHERE id_cliente = ?`
 
 	result, err := r.db.ExecContext(
 		ctx,

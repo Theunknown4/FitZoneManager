@@ -20,7 +20,7 @@ func NewAbbonamentoService(s *service.AbbonamentoService) *AbbonamentoHandler {
 	}
 }
 func (h *AbbonamentoHandler) GetAll(c *gin.Context) {
-	clienti, err := h.service.GetAll(c.Request.Context())
+	abbonamenti, err := h.service.GetAll(c.Request.Context())
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
@@ -28,7 +28,7 @@ func (h *AbbonamentoHandler) GetAll(c *gin.Context) {
 		})
 		return
 	}
-	c.JSON(http.StatusOK, clienti)
+	c.JSON(http.StatusOK, abbonamenti)
 }
 
 func (h *AbbonamentoHandler) GetByID(c *gin.Context) {
@@ -64,7 +64,6 @@ func (h *AbbonamentoHandler) GetByID(c *gin.Context) {
 
 func (h *AbbonamentoHandler) Create(c *gin.Context) {
 	var request dtos.AbbonamentoRequest
-
 	if err := c.ShouldBindJSON(&request); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
