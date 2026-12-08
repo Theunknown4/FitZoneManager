@@ -2,10 +2,13 @@ package handler
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 
 	dtos "github.com/Theunknown43/FitZoneManager/internal/handler/DTOs"
+	"github.com/Theunknown43/FitZoneManager/internal/model"
 	"github.com/Theunknown43/FitZoneManager/internal/service"
 	"github.com/gin-gonic/gin"
 )
@@ -21,7 +24,31 @@ func NewClienteService(s *service.ClienteService) *ClienteHandler {
 }
 
 func (h *ClienteHandler) GetAll(c *gin.Context) {
-	clienti, err := h.service.GetAll(c.Request.Context())
+	var filter model.ClienteFilter
+	if err := c.ShouldBindQuery(&filter); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid query parameters"})
+		return
+	}
+
+	if rawNome, exists := c.GetQuery("nome"); exists && strings.TrimSpace(rawNome) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid cliente name"})
+		return
+	}
+	if rawCognome, exists := c.GetQuery("cognome"); exists && strings.TrimSpace(rawCognome) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid cliente surname"})
+		return
+	}
+
+	filter.Nome = strings.ToLower(strings.TrimSpace(filter.Nome))
+	filter.Cognome = strings.ToLower(strings.TrimSpace(filter.Cognome))
+
+	clienti, err := h.service.GetAll(c.Request.Context(), &filter)
+
+	if errors.Is(err, service.ErrClienteNotFound) {
+		fmt.Printf("[ERROR] (clienteHandler.GetByName) %v\n", err)
+		c.JSON(http.StatusNotFound, gin.H{"error": "Cliente not found"})
+		return
+	}
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to retrieve clients"})

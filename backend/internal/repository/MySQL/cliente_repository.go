@@ -86,19 +86,22 @@ func (r *ClienteRepository) GetByEmail(ctx context.Context, email string) (*mode
 	return &cliente, nil
 }
 
-func (r *ClienteRepository) GetAll(ctx context.Context) ([]model.Cliente, error) {
-	query := `
-	SELECT 
-		id_cliente,
-		nome,
-		cognome,
-		email,
-		data_nascita,
-		data_iscrizione,
-		numero_telefono
-	FROM Clienti
-	`
+func (r *ClienteRepository) GetAll(ctx context.Context, filter *model.ClienteFilter) ([]model.Cliente, error) {
+	query := `SELECT id_cliente, nome, cognome, email, data_nascita, data_iscrizione, numero_telefono FROM Clienti`
+	filtering := false
 
+	if filter.Nome != "" {
+		query = fmt.Sprintf("%s WHERE clienti.nome = \"%s\"", query, filter.Nome)
+		filtering = true
+	}
+	if filter.Cognome != "" {
+		if filtering {
+			query = fmt.Sprintf("%s AND", query)
+		} else {
+			query = fmt.Sprintf("%s WHERE", query)
+		}
+		query = fmt.Sprintf("%s clienti.cognome = \"%s\"", query, filter.Cognome)
+	}
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("[ERROR] Querying clienti: %w", err)

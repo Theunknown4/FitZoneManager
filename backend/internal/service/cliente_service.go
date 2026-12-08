@@ -33,8 +33,8 @@ func (s *ClienteService) GetByID(ctx context.Context, id int) (*model.Cliente, e
 	return cliente, nil
 }
 
-func (s *ClienteService) GetAll(ctx context.Context) ([]model.Cliente, error) {
-	return s.repo.GetAll(ctx)
+func (s *ClienteService) GetAll(ctx context.Context, filter *model.ClienteFilter) ([]model.Cliente, error) {
+	return s.repo.GetAll(ctx, filter)
 }
 
 func (s *ClienteService) Create(ctx context.Context, cliente *model.Cliente) error {
