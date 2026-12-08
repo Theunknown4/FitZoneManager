@@ -39,45 +39,17 @@ func (a *AbbonamentoRepository) GetByID(ctx context.Context, id int) (*abbonamen
 	}
 	return &abbonamento, nil
 }
-func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]abbonamento.Abbonamento, error) {
+func (a *AbbonamentoRepository) GetAll(ctx context.Context, filter *abbonamento.AbbonamentoFilter) ([]abbonamento.Abbonamento, error) {
 	query := `SELECT id_abbonamento, id_cliente, data_scadenza, data_inizio, tipo FROM abbonamenti`
 
-	rows, err := a.db.QueryContext(ctx, query)
-
-	if err != nil {
-		return nil, fmt.Errorf("[ERROR] Querying abbonamento: %w", err)
+	if filter.ValidOnly != "" && filter.ValidOnly == "true" {
+		query = fmt.Sprintf("%s WHERE data_scadenza > CURRENT_DATE();", query)
 	}
-	defer rows.Close()
-
-	abbonamenti := make([]abbonamento.Abbonamento, 0)
-
-	for rows.Next() {
-		var Abbonamento abbonamento.Abbonamento
-
-		err := rows.Scan(
-			&Abbonamento.IDAbbonamento,
-			&Abbonamento.IDCliente,
-			&Abbonamento.DataScadenza,
-			&Abbonamento.DataInizio,
-			&Abbonamento.Tipo,
-		)
-
-		if err != nil {
-			return nil, fmt.Errorf("[ERROR] Scanning abbonamento: %w", err)
-		}
-		abbonamenti = append(abbonamenti, Abbonamento)
+	if filter.ExpiredOnly != "" && filter.ExpiredOnly == "true" {
+		query = fmt.Sprintf("%s WHERE data_scadenza < CURRENT_DATE();", query)
 	}
-
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("[ERROR] Iterating abbonamenti: %w", err)
-	}
-	return abbonamenti, nil
-}
-func (a *AbbonamentoRepository) GetValid(ctx context.Context) ([]abbonamento.Abbonamento, error) {
-	query := `SELECT id_abbonamento, id_cliente, data_scadenza, data_inizio, tipo FROM abbonamenti WHERE data_scadenza > CURRENT_DATE();`
 
 	rows, err := a.db.QueryContext(ctx, query)
-
 	if err != nil {
 		return nil, fmt.Errorf("[ERROR] Querying abbonamento: %w", err)
 	}

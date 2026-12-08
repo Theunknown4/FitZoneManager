@@ -21,7 +21,7 @@ func NewAbbonamentoService(repo repository.AbbonamentoRepository) *AbbonamentoSe
 	}
 }
 
-func (a *AbbonamentoService) GetByID(ctx context.Context, id int) (*model.Abbonamento, error) {
+func (a *AbbonamentoService) GetByID(ctx context.Context, id int) (*abbonamento.Abbonamento, error) {
 	abbonamento, err := a.repo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -31,9 +31,10 @@ func (a *AbbonamentoService) GetByID(ctx context.Context, id int) (*model.Abbona
 	}
 	return abbonamento, nil
 }
-func (a *AbbonamentoService) GetAll(ctx context.Context) ([]abbonamento.Abbonamento, error) {
-	return a.repo.GetAll(ctx)
+func (a *AbbonamentoService) GetAll(ctx context.Context, filter *abbonamento.AbbonamentoFilter) ([]abbonamento.Abbonamento, error) {
+	return a.repo.GetAll(ctx, filter)
 }
+
 func (a *AbbonamentoService) Create(ctx context.Context, abbonamento *abbonamento.Abbonamento) error {
 	err := a.repo.Create(ctx, abbonamento)
 

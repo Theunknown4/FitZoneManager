@@ -4,9 +4,11 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	dtos "github.com/theunknown43/fitzonemanager/internal/handler/DTOs"
+	"github.com/theunknown43/fitzonemanager/internal/model/abbonamento"
 	"github.com/theunknown43/fitzonemanager/internal/service"
 )
 
@@ -19,8 +21,51 @@ func NewAbbonamentoService(s *service.AbbonamentoService) *AbbonamentoHandler {
 		service: s,
 	}
 }
+
+func parseOptionalBoolFlag(c *gin.Context, name string) (*bool, bool, error) {
+	raw, exists := c.GetQuery(name)
+
+	if !exists {
+		return nil, false, nil
+	}
+	parsed, err := strconv.ParseBool(strings.TrimSpace(raw))
+	if err != nil {
+		return nil, true, err
+	}
+	return &parsed, true, nil
+}
+
 func (h *AbbonamentoHandler) GetAll(c *gin.Context) {
-	abbonamenti, err := h.service.GetAll(c.Request.Context())
+	var filter abbonamento.AbbonamentoFilter
+	if err := c.ShouldBindQuery(&filter); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid query parameters"})
+		return
+	}
+
+	validPtr, hasValid, err := parseOptionalBoolFlag(c, "validOnly")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid valid flag value"})
+		return
+	}
+
+	expiredPtr, hasExpired, err := parseOptionalBoolFlag(c, "expiredOnly")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid expired flag value"})
+		return
+	}
+
+	if hasValid && hasExpired {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "You cannot use both flags at once"})
+	}
+
+	if validPtr != nil {
+		filter.ValidOnly = strconv.FormatBool(*validPtr)
+	}
+	if expiredPtr != nil {
+		filter.ExpiredOnly = strconv.FormatBool(*expiredPtr)
+	}
+
+	abbonamenti, err := h.service.GetAll(c.Request.Context(), &filter)
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
