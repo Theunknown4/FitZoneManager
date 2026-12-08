@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/Theunknown43/FitZoneManager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model"
 )
 
 type AbbonamentoRepository struct {

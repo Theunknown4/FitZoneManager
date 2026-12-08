@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Theunknown43/FitZoneManager/internal/model"
 	"github.com/shopspring/decimal"
+	"github.com/theunknown43/fitzonemanager/internal/model"
 )
 
 type PagamentoRequest struct {

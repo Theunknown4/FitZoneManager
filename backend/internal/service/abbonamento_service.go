@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/Theunknown43/FitZoneManager/internal/model"
-	repository "github.com/Theunknown43/FitZoneManager/internal/repository/interfaces"
+	"github.com/theunknown43/fitzonemanager/internal/model"
+	repository "github.com/theunknown43/fitzonemanager/internal/repository/interfaces"
 )
 
 var ErrAbbonamentoNotFound = errors.New("Abbonamento non trovato")

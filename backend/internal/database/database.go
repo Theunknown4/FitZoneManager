@@ -7,9 +7,9 @@ import (
 	"net"
 	"time"
 
-	"github.com/Theunknown43/FitZoneManager/internal/config"
-	mysqlDriver "github.com/Theunknown43/FitZoneManager/internal/database/mysql"
 	"github.com/go-sql-driver/mysql"
+	"github.com/theunknown43/fitzonemanager/internal/config"
+	mysqlDriver "github.com/theunknown43/fitzonemanager/internal/database/mysql"
 )
 
 func Open(ctx context.Context, cfg config.DatabaseConfig) (*sql.DB, error) {

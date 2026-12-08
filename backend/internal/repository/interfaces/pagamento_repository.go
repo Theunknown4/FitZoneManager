@@ -3,7 +3,7 @@ package interfaces
 import (
 	"context"
 
-	"github.com/Theunknown43/FitZoneManager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model"
 )
 
 type PagamentoRepository interface {

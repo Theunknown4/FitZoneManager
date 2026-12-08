@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	dtos "github.com/Theunknown43/FitZoneManager/internal/handler/DTOs"
-	"github.com/Theunknown43/FitZoneManager/internal/model"
-	"github.com/Theunknown43/FitZoneManager/internal/service"
 	"github.com/gin-gonic/gin"
+	dtos "github.com/theunknown43/fitzonemanager/internal/handler/DTOs"
+	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/service"
 )
 
 type ClienteHandler struct {

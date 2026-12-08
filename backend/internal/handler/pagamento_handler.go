@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"strconv"
 
-	dtos "github.com/Theunknown43/FitZoneManager/internal/handler/DTOs"
-	"github.com/Theunknown43/FitZoneManager/internal/service"
 	"github.com/gin-gonic/gin"
+	dtos "github.com/theunknown43/fitzonemanager/internal/handler/DTOs"
+	"github.com/theunknown43/fitzonemanager/internal/service"
 )
 
 type PagamentoHandler struct {

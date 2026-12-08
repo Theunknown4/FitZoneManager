@@ -1,4 +1,4 @@
-module github.com/Theunknown43/FitZoneManager
+module github.com/theunknown43/fitzonemanager
 
 go 1.27.4
 

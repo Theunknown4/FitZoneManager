@@ -6,7 +6,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/Theunknown43/FitZoneManager/internal/app"
+	"github.com/theunknown43/fitzonemanager/internal/app"
 )
 
 func main() {

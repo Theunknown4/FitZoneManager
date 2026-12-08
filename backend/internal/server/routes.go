@@ -1,7 +1,6 @@
 package server
 
 import (
-	"github.com/Theunknown43/FitZoneManager/internal/handler"
 	"github.com/gin-gonic/gin"
 )
 

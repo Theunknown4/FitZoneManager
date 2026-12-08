@@ -7,13 +7,13 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/Theunknown43/FitZoneManager/internal/config"
-	"github.com/Theunknown43/FitZoneManager/internal/database"
-	"github.com/Theunknown43/FitZoneManager/internal/handler"
-	mysql "github.com/Theunknown43/FitZoneManager/internal/repository/MySQL"
-	"github.com/Theunknown43/FitZoneManager/internal/server"
-	"github.com/Theunknown43/FitZoneManager/internal/service"
 	"github.com/gin-gonic/gin"
+	"github.com/theunknown43/fitzonemanager/internal/config"
+	"github.com/theunknown43/fitzonemanager/internal/database"
+	"github.com/theunknown43/fitzonemanager/internal/handler"
+	mysql "github.com/theunknown43/fitzonemanager/internal/repository/MySQL"
+	"github.com/theunknown43/fitzonemanager/internal/server"
+	"github.com/theunknown43/fitzonemanager/internal/service"
 )
 
 type App struct {
