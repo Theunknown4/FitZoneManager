@@ -1,4 +1,4 @@
-package model
+package abbonamento
 
 import "time"
 

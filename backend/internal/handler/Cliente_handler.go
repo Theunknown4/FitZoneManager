@@ -9,7 +9,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	dtos "github.com/theunknown43/fitzonemanager/internal/handler/DTOs"
-	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model/cliente"
 	"github.com/theunknown43/fitzonemanager/internal/service"
 )
 
@@ -24,7 +24,7 @@ func NewClienteService(s *service.ClienteService) *ClienteHandler {
 }
 
 func (h *ClienteHandler) GetAll(c *gin.Context) {
-	var filter model.ClienteFilter
+	var filter cliente.ClienteFilter
 	if err := c.ShouldBindQuery(&filter); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid query parameters"})
 		return

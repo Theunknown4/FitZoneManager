@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model/abbonamento"
 )
 
 type AbbonamentoRepository struct {
@@ -18,10 +18,10 @@ func NewAbbonamentoRepository(db *sql.DB) *AbbonamentoRepository {
 	}
 }
 
-func (a *AbbonamentoRepository) GetByID(ctx context.Context, id int) (*model.Abbonamento, error) {
+func (a *AbbonamentoRepository) GetByID(ctx context.Context, id int) (*abbonamento.Abbonamento, error) {
 	query := `SELECT id_abbonamento, id_cliente, data_scadenza, data_inizio, tipo FROM abbonamenti WHERE id_abbonamento = ?`
 
-	var abbonamento model.Abbonamento
+	var abbonamento abbonamento.Abbonamento
 
 	err := a.db.QueryRowContext(ctx, query, id).Scan(
 		&abbonamento.IDAbbonamento,
@@ -39,7 +39,7 @@ func (a *AbbonamentoRepository) GetByID(ctx context.Context, id int) (*model.Abb
 	}
 	return &abbonamento, nil
 }
-func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]model.Abbonamento, error) {
+func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]abbonamento.Abbonamento, error) {
 	query := `SELECT id_abbonamento, id_cliente, data_scadenza, data_inizio, tipo FROM abbonamenti`
 
 	rows, err := a.db.QueryContext(ctx, query)
@@ -49,10 +49,10 @@ func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]model.Abbonamento
 	}
 	defer rows.Close()
 
-	abbonamenti := make([]model.Abbonamento, 0)
+	abbonamenti := make([]abbonamento.Abbonamento, 0)
 
 	for rows.Next() {
-		var Abbonamento model.Abbonamento
+		var Abbonamento abbonamento.Abbonamento
 
 		err := rows.Scan(
 			&Abbonamento.IDAbbonamento,
@@ -63,7 +63,7 @@ func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]model.Abbonamento
 		)
 
 		if err != nil {
-			return nil, fmt.Errorf("[ERROR] Scanning cliente: %w", err)
+			return nil, fmt.Errorf("[ERROR] Scanning abbonamento: %w", err)
 		}
 		abbonamenti = append(abbonamenti, Abbonamento)
 	}
@@ -73,7 +73,41 @@ func (a *AbbonamentoRepository) GetAll(ctx context.Context) ([]model.Abbonamento
 	}
 	return abbonamenti, nil
 }
-func (a *AbbonamentoRepository) Create(ctx context.Context, abbonamento *model.Abbonamento) error {
+func (a *AbbonamentoRepository) GetValid(ctx context.Context) ([]abbonamento.Abbonamento, error) {
+	query := `SELECT id_abbonamento, id_cliente, data_scadenza, data_inizio, tipo FROM abbonamenti WHERE data_scadenza > CURRENT_DATE();`
+
+	rows, err := a.db.QueryContext(ctx, query)
+
+	if err != nil {
+		return nil, fmt.Errorf("[ERROR] Querying abbonamento: %w", err)
+	}
+	defer rows.Close()
+
+	abbonamenti := make([]abbonamento.Abbonamento, 0)
+
+	for rows.Next() {
+		var Abbonamento abbonamento.Abbonamento
+
+		err := rows.Scan(
+			&Abbonamento.IDAbbonamento,
+			&Abbonamento.IDCliente,
+			&Abbonamento.DataScadenza,
+			&Abbonamento.DataInizio,
+			&Abbonamento.Tipo,
+		)
+
+		if err != nil {
+			return nil, fmt.Errorf("[ERROR] Scanning abbonamento: %w", err)
+		}
+		abbonamenti = append(abbonamenti, Abbonamento)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("[ERROR] Iterating abbonamenti: %w", err)
+	}
+	return abbonamenti, nil
+}
+func (a *AbbonamentoRepository) Create(ctx context.Context, abbonamento *abbonamento.Abbonamento) error {
 	query := `INSERT INTO abbonamenti (id_cliente, data_scadenza, data_inizio, tipo) VALUES (?, ?, ?, ?)`
 
 	result, err := a.db.ExecContext(
@@ -98,7 +132,7 @@ func (a *AbbonamentoRepository) Create(ctx context.Context, abbonamento *model.A
 
 	return nil
 }
-func (a *AbbonamentoRepository) Update(ctx context.Context, abbonamento *model.Abbonamento) error {
+func (a *AbbonamentoRepository) Update(ctx context.Context, abbonamento *abbonamento.Abbonamento) error {
 	query := `UPDATE abbonamenti SET id_cliente = ?, data_scadenza = ?, data_inizio = ?, tipo = ? WHERE id_abbonamento = ?`
 
 	result, err := a.db.ExecContext(

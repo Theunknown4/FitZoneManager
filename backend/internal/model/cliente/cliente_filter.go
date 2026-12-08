@@ -1,4 +1,4 @@
-package model
+package cliente
 
 type ClienteFilter struct {
 	Nome    string `form:"nome"`

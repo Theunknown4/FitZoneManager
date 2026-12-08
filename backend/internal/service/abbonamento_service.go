@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model/abbonamento"
 	repository "github.com/theunknown43/fitzonemanager/internal/repository/interfaces"
 )
 
@@ -31,10 +31,10 @@ func (a *AbbonamentoService) GetByID(ctx context.Context, id int) (*model.Abbona
 	}
 	return abbonamento, nil
 }
-func (a *AbbonamentoService) GetAll(ctx context.Context) ([]model.Abbonamento, error) {
+func (a *AbbonamentoService) GetAll(ctx context.Context) ([]abbonamento.Abbonamento, error) {
 	return a.repo.GetAll(ctx)
 }
-func (a *AbbonamentoService) Create(ctx context.Context, abbonamento *model.Abbonamento) error {
+func (a *AbbonamentoService) Create(ctx context.Context, abbonamento *abbonamento.Abbonamento) error {
 	err := a.repo.Create(ctx, abbonamento)
 
 	if isInvalidReferenceError(err) {
@@ -42,7 +42,7 @@ func (a *AbbonamentoService) Create(ctx context.Context, abbonamento *model.Abbo
 	}
 	return err
 }
-func (a *AbbonamentoService) Update(ctx context.Context, abbonamento *model.Abbonamento) error {
+func (a *AbbonamentoService) Update(ctx context.Context, abbonamento *abbonamento.Abbonamento) error {
 	err := a.repo.Update(ctx, abbonamento)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrAbbonamentoNotFound

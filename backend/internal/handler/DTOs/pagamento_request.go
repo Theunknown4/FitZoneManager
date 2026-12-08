@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/shopspring/decimal"
-	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model/pagamento"
 )
 
 type PagamentoRequest struct {
@@ -16,31 +16,31 @@ type PagamentoRequest struct {
 	DataPagamento   string `json:"data_pagamento" binding:"required"`
 }
 
-func (r PagamentoRequest) ToModel() (model.Pagamento, error) {
+func (r PagamentoRequest) ToModel() (pagamento.Pagamento, error) {
 	metodo := strings.ToLower(strings.TrimSpace(r.MetodoPagamento))
 	switch metodo {
 	case "contanti", "carta", "bonifico":
 	default:
-		return model.Pagamento{}, fmt.Errorf("metodo_pagamento must be contanti, carta, or bonifico")
+		return pagamento.Pagamento{}, fmt.Errorf("metodo_pagamento must be contanti, carta, or bonifico")
 	}
 
 	importo, err := decimal.NewFromString(r.Importo)
 	if err != nil {
-		return model.Pagamento{}, fmt.Errorf("importo mus be a decimal string")
+		return pagamento.Pagamento{}, fmt.Errorf("importo mus be a decimal string")
 	}
 	if !importo.IsPositive() {
-		return model.Pagamento{}, fmt.Errorf("importo must be greater than zero")
+		return pagamento.Pagamento{}, fmt.Errorf("importo must be greater than zero")
 	}
 
 	if importo.Exponent() < -2 {
-		return model.Pagamento{}, fmt.Errorf("importo cannot have more than two decimal places")
+		return pagamento.Pagamento{}, fmt.Errorf("importo cannot have more than two decimal places")
 	}
 
 	dataPagamento, err := time.Parse(time.DateOnly, r.DataPagamento)
 	if err != nil {
-		return model.Pagamento{}, fmt.Errorf("data_pagamento must use YYYY-MM-DD")
+		return pagamento.Pagamento{}, fmt.Errorf("data_pagamento must use YYYY-MM-DD")
 	}
-	return model.Pagamento{
+	return pagamento.Pagamento{
 		IDAbbonamento:   r.IDAbbonamento,
 		MetodoPagamento: metodo,
 		Importo:         importo,

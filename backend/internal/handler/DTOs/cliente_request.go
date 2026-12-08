@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model/cliente"
 )
 
 type ClienteRequest struct {
@@ -17,26 +17,26 @@ type ClienteRequest struct {
 	NumeroTelefono string `json:"numero_telefono" binding:"required"`
 }
 
-func (r ClienteRequest) ToModel() (model.Cliente, error) {
+func (r ClienteRequest) ToModel() (cliente.Cliente, error) {
 	nome := strings.TrimSpace(r.Nome)
 	cognome := strings.TrimSpace(r.Cognome)
 	telefono := strings.TrimSpace(r.NumeroTelefono)
 	if nome == "" || cognome == "" || telefono == "" {
-		return model.Cliente{}, fmt.Errorf("nome, cognome, and numero_telefono are required")
+		return cliente.Cliente{}, fmt.Errorf("nome, cognome, and numero_telefono are required")
 	}
 
 	nascita, err := time.Parse(time.DateOnly, r.DataNascita)
 	if err != nil {
-		return model.Cliente{}, fmt.Errorf("data_nascita must use YYYY-MM-DD")
+		return cliente.Cliente{}, fmt.Errorf("data_nascita must use YYYY-MM-DD")
 	}
 	iscrizione, err := time.Parse(time.DateOnly, r.DataIscrizione)
 	if err != nil {
-		return model.Cliente{}, fmt.Errorf("data_iscrizione must use YYYY-MM-DD")
+		return cliente.Cliente{}, fmt.Errorf("data_iscrizione must use YYYY-MM-DD")
 	}
 	if !nascita.Before(iscrizione) {
-		return model.Cliente{}, fmt.Errorf("data_nascita must be before data_iscrizione")
+		return cliente.Cliente{}, fmt.Errorf("data_nascita must be before data_iscrizione")
 	}
-	return model.Cliente{
+	return cliente.Cliente{
 		Nome:           nome,
 		Cognome:        cognome,
 		Email:          strings.ToLower(strings.TrimSpace(r.Email)),

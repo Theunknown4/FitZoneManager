@@ -3,13 +3,13 @@ package interfaces
 import (
 	"context"
 
-	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model/abbonamento"
 )
 
 type AbbonamentoRepository interface {
-	GetByID(ctx context.Context, id int) (*model.Abbonamento, error)
-	GetAll(ctx context.Context) ([]model.Abbonamento, error)
-	Create(ctx context.Context, abbonamento *model.Abbonamento) error
-	Update(ctx context.Context, abbonamento *model.Abbonamento) error
+	GetByID(ctx context.Context, id int) (*abbonamento.Abbonamento, error)
+	GetAll(ctx context.Context) ([]abbonamento.Abbonamento, error)
+	Create(ctx context.Context, abbonamento *abbonamento.Abbonamento) error
+	Update(ctx context.Context, abbonamento *abbonamento.Abbonamento) error
 	Delete(ctx context.Context, id int) error
 }

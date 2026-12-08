@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model/cliente"
 	repository "github.com/theunknown43/fitzonemanager/internal/repository/interfaces"
 )
 
@@ -21,7 +21,7 @@ func NewClienteService(repo repository.ClienteRepository) *ClienteService {
 	}
 }
 
-func (s *ClienteService) GetByID(ctx context.Context, id int) (*model.Cliente, error) {
+func (s *ClienteService) GetByID(ctx context.Context, id int) (*cliente.Cliente, error) {
 	cliente, err := s.repo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -33,11 +33,11 @@ func (s *ClienteService) GetByID(ctx context.Context, id int) (*model.Cliente, e
 	return cliente, nil
 }
 
-func (s *ClienteService) GetAll(ctx context.Context, filter *model.ClienteFilter) ([]model.Cliente, error) {
+func (s *ClienteService) GetAll(ctx context.Context, filter *cliente.ClienteFilter) ([]cliente.Cliente, error) {
 	return s.repo.GetAll(ctx, filter)
 }
 
-func (s *ClienteService) Create(ctx context.Context, cliente *model.Cliente) error {
+func (s *ClienteService) Create(ctx context.Context, cliente *cliente.Cliente) error {
 	existing, err := s.repo.GetByEmail(ctx, cliente.Email)
 
 	if err != nil {
@@ -53,7 +53,7 @@ func (s *ClienteService) Create(ctx context.Context, cliente *model.Cliente) err
 	}
 }
 
-func (s *ClienteService) Update(ctx context.Context, cliente *model.Cliente) error {
+func (s *ClienteService) Update(ctx context.Context, cliente *cliente.Cliente) error {
 	err := s.repo.Update(ctx, cliente)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrClienteNotFound

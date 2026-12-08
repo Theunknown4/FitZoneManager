@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model/pagamento"
 )
 
 type PagamentoRepository struct {
@@ -18,10 +18,10 @@ func NewPagamentoRepository(db *sql.DB) *PagamentoRepository {
 	}
 }
 
-func (r *PagamentoRepository) GetByID(ctx context.Context, id int) (*model.Pagamento, error) {
+func (r *PagamentoRepository) GetByID(ctx context.Context, id int) (*pagamento.Pagamento, error) {
 	query := `SELECT id_pagamento, id_abbonamento, metodo_pagamento, importo, data_pagamento FROM pagamenti WHERE id_pagamento = ?`
 
-	var pagamento model.Pagamento
+	var pagamento pagamento.Pagamento
 
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
 		&pagamento.IDPagamento,
@@ -42,7 +42,7 @@ func (r *PagamentoRepository) GetByID(ctx context.Context, id int) (*model.Pagam
 	return &pagamento, nil
 }
 
-func (r *PagamentoRepository) GetAllByClienteID(ctx context.Context, id int) ([]model.Pagamento, error) {
+func (r *PagamentoRepository) GetAllByClienteID(ctx context.Context, id int) ([]pagamento.Pagamento, error) {
 	query := `SELECT pagamenti.id_pagamento, pagamenti.id_abbonamento, pagamenti.metodo_pagamento, pagamenti.importo, pagamenti.data_pagamento FROM pagamenti JOIN abbonamenti ON abbonamenti.id_abbonamento = pagamenti.id_abbonamento WHERE abbonamenti.id_cliente = ?;`
 	rows, err := r.db.QueryContext(ctx, query, id)
 	if err != nil {
@@ -50,10 +50,10 @@ func (r *PagamentoRepository) GetAllByClienteID(ctx context.Context, id int) ([]
 	}
 	defer rows.Close()
 
-	pagamenti := make([]model.Pagamento, 0)
+	pagamenti := make([]pagamento.Pagamento, 0)
 
 	for rows.Next() {
-		var pagamento model.Pagamento
+		var pagamento pagamento.Pagamento
 
 		err := rows.Scan(
 			&pagamento.IDPagamento,
@@ -75,7 +75,7 @@ func (r *PagamentoRepository) GetAllByClienteID(ctx context.Context, id int) ([]
 	return pagamenti, nil
 }
 
-func (r *PagamentoRepository) GetAll(ctx context.Context) ([]model.Pagamento, error) {
+func (r *PagamentoRepository) GetAll(ctx context.Context) ([]pagamento.Pagamento, error) {
 	query := `SELECT id_pagamento, id_abbonamento, metodo_pagamento, importo, data_pagamento FROM pagamenti`
 
 	rows, err := r.db.QueryContext(ctx, query)
@@ -84,10 +84,10 @@ func (r *PagamentoRepository) GetAll(ctx context.Context) ([]model.Pagamento, er
 	}
 	defer rows.Close()
 
-	pagamenti := make([]model.Pagamento, 0)
+	pagamenti := make([]pagamento.Pagamento, 0)
 
 	for rows.Next() {
-		var pagamento model.Pagamento
+		var pagamento pagamento.Pagamento
 
 		err := rows.Scan(
 			&pagamento.IDPagamento,
@@ -110,7 +110,7 @@ func (r *PagamentoRepository) GetAll(ctx context.Context) ([]model.Pagamento, er
 	return pagamenti, nil
 }
 
-func (r *PagamentoRepository) Create(ctx context.Context, pagamento *model.Pagamento) error {
+func (r *PagamentoRepository) Create(ctx context.Context, pagamento *pagamento.Pagamento) error {
 	query := `INSERT INTO pagamenti (id_abbonamento, metodo_pagamento, importo, data_pagamento) VALUES (?, ?, ?, ?);`
 
 	result, err := r.db.ExecContext(
@@ -137,7 +137,7 @@ func (r *PagamentoRepository) Create(ctx context.Context, pagamento *model.Pagam
 
 }
 
-func (r *PagamentoRepository) Update(ctx context.Context, pagamento *model.Pagamento) error {
+func (r *PagamentoRepository) Update(ctx context.Context, pagamento *pagamento.Pagamento) error {
 	query := `UPDATE pagamenti SET id_abbonamento = ?, metodo_pagamento = ?, importo = ?, data_pagamento = ? WHERE id_pagamento = ?;`
 
 	result, err := r.db.ExecContext(

@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model/pagamento"
 	repository "github.com/theunknown43/fitzonemanager/internal/repository/interfaces"
 )
 
@@ -21,7 +21,7 @@ func NewPagamentoService(repo repository.PagamentoRepository) *PagamentoService 
 	}
 }
 
-func (s *PagamentoService) GetByID(ctx context.Context, id int) (*model.Pagamento, error) {
+func (s *PagamentoService) GetByID(ctx context.Context, id int) (*pagamento.Pagamento, error) {
 	pagamento, err := s.repo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -33,7 +33,7 @@ func (s *PagamentoService) GetByID(ctx context.Context, id int) (*model.Pagament
 	return pagamento, nil
 }
 
-func (s *PagamentoService) GetAllByClienteID(ctx context.Context, id int) ([]model.Pagamento, error) {
+func (s *PagamentoService) GetAllByClienteID(ctx context.Context, id int) ([]pagamento.Pagamento, error) {
 	pagamento, err := s.repo.GetAllByClienteID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -45,11 +45,11 @@ func (s *PagamentoService) GetAllByClienteID(ctx context.Context, id int) ([]mod
 	return pagamento, nil
 }
 
-func (s *PagamentoService) GetAll(ctx context.Context) ([]model.Pagamento, error) {
+func (s *PagamentoService) GetAll(ctx context.Context) ([]pagamento.Pagamento, error) {
 	return s.repo.GetAll(ctx)
 }
 
-func (s *PagamentoService) Create(ctx context.Context, pagamento *model.Pagamento) error {
+func (s *PagamentoService) Create(ctx context.Context, pagamento *pagamento.Pagamento) error {
 	err := s.repo.Create(ctx, pagamento)
 	if isInvalidReferenceError(err) {
 		return ErrInvalidReference
@@ -57,7 +57,7 @@ func (s *PagamentoService) Create(ctx context.Context, pagamento *model.Pagament
 	return err
 }
 
-func (s *PagamentoService) Update(ctx context.Context, pagamento *model.Pagamento) error {
+func (s *PagamentoService) Update(ctx context.Context, pagamento *pagamento.Pagamento) error {
 	err := s.repo.Update(ctx, pagamento)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrPagamentoNotFound

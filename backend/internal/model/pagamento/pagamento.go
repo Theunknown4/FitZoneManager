@@ -1,4 +1,4 @@
-package model
+package pagamento
 
 import (
 	"time"

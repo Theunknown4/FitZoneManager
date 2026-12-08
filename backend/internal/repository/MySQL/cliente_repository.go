@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/theunknown43/fitzonemanager/internal/model"
+	"github.com/theunknown43/fitzonemanager/internal/model/cliente"
 )
 
 type ClienteRepository struct {
@@ -18,7 +18,7 @@ func NewClienteRepository(db *sql.DB) *ClienteRepository {
 	}
 }
 
-func (r *ClienteRepository) GetByID(ctx context.Context, id int) (*model.Cliente, error) {
+func (r *ClienteRepository) GetByID(ctx context.Context, id int) (*cliente.Cliente, error) {
 	query := `
 		SELECT 
 			id_cliente,
@@ -31,7 +31,7 @@ func (r *ClienteRepository) GetByID(ctx context.Context, id int) (*model.Cliente
 			FROM Clienti
 		WHERE id_cliente = ?`
 
-	var cliente model.Cliente
+	var cliente cliente.Cliente
 
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
 		&cliente.IDCliente,
@@ -54,7 +54,7 @@ func (r *ClienteRepository) GetByID(ctx context.Context, id int) (*model.Cliente
 	return &cliente, nil
 }
 
-func (r *ClienteRepository) GetByEmail(ctx context.Context, email string) (*model.Cliente, error) {
+func (r *ClienteRepository) GetByEmail(ctx context.Context, email string) (*cliente.Cliente, error) {
 	query := `
 		SELECT
 			id_cliente,
@@ -67,7 +67,7 @@ func (r *ClienteRepository) GetByEmail(ctx context.Context, email string) (*mode
 		FROM Clienti
 		WHERE email = ?`
 
-	var cliente model.Cliente
+	var cliente cliente.Cliente
 	err := r.db.QueryRowContext(ctx, query, email).Scan(
 		&cliente.IDCliente,
 		&cliente.Nome,
@@ -86,7 +86,7 @@ func (r *ClienteRepository) GetByEmail(ctx context.Context, email string) (*mode
 	return &cliente, nil
 }
 
-func (r *ClienteRepository) GetAll(ctx context.Context, filter *model.ClienteFilter) ([]model.Cliente, error) {
+func (r *ClienteRepository) GetAll(ctx context.Context, filter *cliente.ClienteFilter) ([]cliente.Cliente, error) {
 	query := `SELECT id_cliente, nome, cognome, email, data_nascita, data_iscrizione, numero_telefono FROM Clienti;`
 	filtering := false
 
@@ -108,10 +108,10 @@ func (r *ClienteRepository) GetAll(ctx context.Context, filter *model.ClienteFil
 	}
 	defer rows.Close()
 
-	clienti := make([]model.Cliente, 0)
+	clienti := make([]cliente.Cliente, 0)
 
 	for rows.Next() {
-		var cliente model.Cliente
+		var cliente cliente.Cliente
 
 		err := rows.Scan(
 			&cliente.IDCliente,
@@ -136,7 +136,7 @@ func (r *ClienteRepository) GetAll(ctx context.Context, filter *model.ClienteFil
 	return clienti, nil
 }
 
-func (r *ClienteRepository) Create(ctx context.Context, cliente *model.Cliente) error {
+func (r *ClienteRepository) Create(ctx context.Context, cliente *cliente.Cliente) error {
 	query := `INSERT INTO Clienti (nome, cognome, email, data_nascita, data_iscrizione, numero_telefono) VALUES (?, ?, ?, ?, ?, ?);`
 
 	result, err := r.db.ExecContext(
@@ -165,7 +165,7 @@ func (r *ClienteRepository) Create(ctx context.Context, cliente *model.Cliente) 
 
 }
 
-func (r *ClienteRepository) Update(ctx context.Context, cliente *model.Cliente) error {
+func (r *ClienteRepository) Update(ctx context.Context, cliente *cliente.Cliente) error {
 	query := `UPDATE Clienti SET nome = ?, cognome = ?, email = ?, data_nascita = ?, data_iscrizione = ?, numero_telefono = ? WHERE id_cliente = ?`
 
 	result, err := r.db.ExecContext(
