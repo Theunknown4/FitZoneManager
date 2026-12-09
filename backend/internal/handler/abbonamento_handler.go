@@ -3,8 +3,10 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	dtos "github.com/theunknown43/fitzonemanager/internal/handler/DTOs"
@@ -15,6 +17,8 @@ import (
 type AbbonamentoHandler struct {
 	service *service.AbbonamentoService
 }
+
+var expiringInRegex = regexp.MustCompile(`^([1-9][0-9]*)([hdwmy])$`)
 
 func NewAbbonamentoService(s *service.AbbonamentoService) *AbbonamentoHandler {
 	return &AbbonamentoHandler{
@@ -33,6 +37,32 @@ func parseOptionalBoolFlag(c *gin.Context, name string) (*bool, bool, error) {
 		return nil, true, err
 	}
 	return &parsed, true, nil
+}
+
+func parseExpiringIn(val string, now time.Time) (time.Time, error) {
+	matches := expiringInRegex.FindStringSubmatch(val)
+	if len(matches) != 3 {
+		return time.Time{}, errors.New("invalid expiringIn format")
+	}
+	amount, err := strconv.Atoi(matches[1])
+	if err != nil || amount <= 0 {
+		return time.Time{}, errors.New("invalid expiringIn amount")
+	}
+
+	switch matches[2] {
+	case "h":
+		return now.Add(time.Duration(amount) * time.Hour), nil
+	case "d":
+		return now.AddDate(0, 0, amount), nil
+	case "w":
+		return now.AddDate(0, 0, amount*7), nil
+	case "m":
+		return now.AddDate(0, amount, 0), nil
+	case "y":
+		return now.AddDate(amount, 0, 0), nil
+	default:
+		return time.Time{}, errors.New("invalid expiringIn unit")
+	}
 }
 
 func (h *AbbonamentoHandler) GetAll(c *gin.Context) {
@@ -58,6 +88,28 @@ func (h *AbbonamentoHandler) GetAll(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "You cannot use both flags at once"})
 	}
 
+	filter.ValidOnly = strings.ToLower(strings.TrimSpace(filter.ValidOnly))
+	filter.ExpiredOnly = strings.ToLower(strings.TrimSpace(filter.ExpiredOnly))
+	filter.ExpiringIn = strings.ToLower(strings.TrimSpace(filter.ExpiringIn))
+
+	if _, hasExpiringIn := c.GetQuery("expiringIn"); hasExpiringIn {
+		if expiredPtr != nil && *expiredPtr {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "You cannot use expiringIn with expiredOnly"})
+			return
+		}
+		if filter.ExpiringIn == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid expiringIn query param. Examples: 24h, 7d, 2w, 1m, 1y"})
+			return
+		}
+		cutoff, err := parseExpiringIn(filter.ExpiringIn, time.Now().UTC())
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid expiringIn query param. Examples: 20h, 5d, 1w, 5m, 4y"})
+			println(err.Error())
+			return
+		}
+		filter.ExpiresBefore = &cutoff
+	}
+
 	if validPtr != nil {
 		filter.ValidOnly = strconv.FormatBool(*validPtr)
 	}
@@ -68,9 +120,7 @@ func (h *AbbonamentoHandler) GetAll(c *gin.Context) {
 	abbonamenti, err := h.service.GetAll(c.Request.Context(), &filter)
 
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Unable to retrieve abbonamento",
-		})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to retrieve abbonamento"})
 		return
 	}
 	c.JSON(http.StatusOK, abbonamenti)

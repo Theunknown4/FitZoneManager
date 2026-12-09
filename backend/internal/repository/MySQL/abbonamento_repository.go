@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strings"
+	"time"
 
 	"github.com/theunknown43/fitzonemanager/internal/model/abbonamento"
 )
@@ -40,16 +42,30 @@ func (a *AbbonamentoRepository) GetByID(ctx context.Context, id int) (*abbonamen
 	return &abbonamento, nil
 }
 func (a *AbbonamentoRepository) GetAll(ctx context.Context, filter *abbonamento.AbbonamentoFilter) ([]abbonamento.Abbonamento, error) {
-	query := `SELECT id_abbonamento, id_cliente, data_scadenza, data_inizio, tipo FROM abbonamenti`
+	var sb strings.Builder
+	sb.WriteString(`SELECT id_abbonamento, id_cliente, data_scadenza, data_inizio, tipo FROM abbonamenti`)
 
-	if filter.ValidOnly != "" && filter.ValidOnly == "true" {
-		query = fmt.Sprintf("%s WHERE data_scadenza > CURRENT_DATE();", query)
+	conditions := make([]string, 0, 3)
+	args := make([]any, 0, 3)
+
+	if filter != nil {
+		if filter.ValidOnly == "true" {
+			conditions = append(conditions, `data_scadenza >= CURDATE()`)
+		}
+		if filter.ExpiredOnly == "true" {
+			conditions = append(conditions, `data_scadenza < CURDATE()`)
+		}
+		if filter.ExpiresBefore != nil {
+			conditions = append(conditions, `data_scadenza >= ?`, `data_scadenza <= ?`)
+			args = append(args, time.Now().UTC(), *filter.ExpiresBefore)
+		}
 	}
-	if filter.ExpiredOnly != "" && filter.ExpiredOnly == "true" {
-		query = fmt.Sprintf("%s WHERE data_scadenza < CURRENT_DATE();", query)
+	if len(conditions) > 0 {
+		sb.WriteString(" WHERE ")
+		sb.WriteString(strings.Join(conditions, " AND "))
 	}
 
-	rows, err := a.db.QueryContext(ctx, query)
+	rows, err := a.db.QueryContext(ctx, sb.String(), args...)
 	if err != nil {
 		return nil, fmt.Errorf("[ERROR] Querying abbonamento: %w", err)
 	}
@@ -73,7 +89,6 @@ func (a *AbbonamentoRepository) GetAll(ctx context.Context, filter *abbonamento.
 		}
 		abbonamenti = append(abbonamenti, Abbonamento)
 	}
-
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("[ERROR] Iterating abbonamenti: %w", err)
 	}
